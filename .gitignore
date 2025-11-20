@@ -1,4 +1,8 @@
-/*
+# Ignorer les fichiers exécutables sans extension (Linux/Mac)
+*.[!.]*  # ça ignore tous les fichiers qui n'ont pas de point dans le nom
+
+# Ignorer les fichiers binaires
 *.bin
+
+# Ignorer les fichiers texte
 *.txt
-!*.*
