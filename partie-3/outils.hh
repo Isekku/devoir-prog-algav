@@ -1,0 +1,40 @@
+#ifndef OUTILS_H
+#define OUTILS_H
+
+#include <string>
+#include <unordered_map>
+
+/* Structures */
+struct Noeud {
+    std::string valeur;
+    int poids;
+    Noeud *parent;
+    Noeud *enfant_gauche;
+    Noeud *enfant_droit;
+    Noeud *prec_gdbh;
+    Noeud *suiv_gdbh;
+};
+
+struct Arbre {
+    Noeud *racine;
+    std::unordered_map<std::string, Noeud*> caracteres;
+    Noeud *special;
+};
+
+/* Constructeurs */
+Noeud *noeud(const std::string &val, int pds, Noeud *parent, Noeud *g, Noeud *d, Noeud *prec, Noeud *suiv);
+Arbre *arbreVide();
+
+/* Primitives */
+void remplaceSpecial(Noeud *spec, const std::string &sym, Arbre *a);
+Noeud *finBloc(Noeud *Q);            
+bool gammaIncrementable(Noeud *Q);       
+Noeud *trouverM(Noeud *Q);
+void incrementerQaQM(Noeud *Q, Noeud *Q_m);
+void echange(Noeud *Q_m, Noeud *Q_b);
+
+/* Compression */
+Arbre *modification(Arbre *arbre, const std::string &symbole); 
+Arbre *traitement(Arbre *arbre, Noeud *noeud);               
+
+#endif // OUTILS_H
