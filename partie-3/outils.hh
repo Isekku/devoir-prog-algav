@@ -26,7 +26,7 @@ Noeud *noeud(const std::string &val, int pds, Noeud *parent, Noeud *g, Noeud *d,
 Arbre *arbreVide();
 
 /* Primitives */
-void remplaceSpecial(Noeud *spec, const std::string &sym, Arbre *a);
+void remplaceSpecial(const std::string &sym, Arbre *a);
 Noeud *finBloc(Noeud *Q);            
 bool gammaIncrementable(Noeud *Q);       
 Noeud *trouverM(Noeud *Q);

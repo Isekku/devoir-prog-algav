@@ -1,5 +1,8 @@
 #include <iostream>
+#include <fstream>
 #include "outils.hh"
+
+using namespace std;
 
 void printNode(const Noeud *n, const std::string &name) {
     if (!n) {
@@ -16,8 +19,7 @@ void printNode(const Noeud *n, const std::string &name) {
               << "\n";
 }
 
-int main() {
-
+void test(){
     // --- Feuilles niveau le plus bas ---
     Noeud *sharp = noeud("#", 0, nullptr, nullptr, nullptr, nullptr, nullptr);
     Noeud *r = noeud("r", 1, nullptr, nullptr, nullptr, nullptr, nullptr);
@@ -74,6 +76,58 @@ int main() {
     printNode(n2, "2");
     printNode(c, "c");
     printNode(a, "a");
+}
 
-    return 0;
+void printCodes(Noeud* n, const string& code) {
+    if (!n) return;
+
+    // Si c'est une feuille avec une valeur
+    if (!n->enfant_gauche && !n->enfant_droit && !n->valeur.empty()) {
+        cout << "Caractère : '" << n->valeur << "' → Code Huffman : " << code << endl;
+        return;
+    }
+
+    // Parcours gauche → ajoute '0' au code
+    printCodes(n->enfant_gauche, code + "0");
+    // Parcours droit → ajoute '1' au code
+    printCodes(n->enfant_droit, code + "1");
+}
+
+// Wrapper pour l'arbre
+void printCodesArbre(const Arbre& arbre) {
+    if (!arbre.racine) {
+        cout << "Arbre vide." << endl;
+        return;
+    }
+    printCodes(arbre.racine, "");
+}
+
+int main(int argc, char **argv) {
+    if(argc != 2){
+        printf("usage : %s <filename>\n",argv[1]);
+        return 1;
+    }
+    if(strcmp(argv[1], "-test") == 0) test();
+
+    string filename = argv[1];
+    string outname = "compressed_" + filename;
+    string arbrename = "arbre_" + filename;
+    
+    ifstream texte(filename);
+    ofstream texte_compresse(outname, ios::binary);
+    ofstream arbre_huffmann(arbrename, ios::binary);
+
+    if(!texte.is_open() || !texte_compresse.is_open() || !arbre_huffmann.is_open()){
+        cout << "Erreur à l'ouveture des fichiers\n";
+        return 1;
+    }
+
+    Arbre *arbre = arbreVide();
+
+    char c;
+    while(texte.get(c)){
+        arbre = modification(arbre, std::string(1, c));
+    }
+
+    printCodesArbre(*arbre);
 }
