@@ -1,6 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include "outils.hh"
+#include <stdint.h>
 
 using namespace std;
 
@@ -115,23 +116,14 @@ void printTree(Noeud* node, int indent = 0) {
     printTree(node->enfant_gauche, indent + 4);
 }
 
-
-int main(int argc, char **argv) {
-    if(argc != 2){
-        printf("usage : %s <filename>\n",argv[1]);
-        return 1;
-    }
-    if(strcmp(argv[1], "-test") == 0) test();
-
-    string filename = argv[1];
+int compresse_huffman(int argc, char **argv){
+    string filename = argv[2];
     string outname = "compressed_" + filename;
-    string arbrename = "arbre_" + filename;
     
     ifstream texte(filename);
     ofstream texte_compresse(outname, ios::binary);
-    ofstream arbre_huffmann(arbrename, ios::binary);
 
-    if(!texte.is_open() || !texte_compresse.is_open() || !arbre_huffmann.is_open()){
+    if(!texte.is_open() || !texte_compresse.is_open()){
         cout << "Erreur à l'ouveture des fichiers\n";
         return 1;
     }
@@ -139,12 +131,107 @@ int main(int argc, char **argv) {
     Arbre *arbre = arbreVide();
 
     char c;
+
+    uint8_t octet = 0;
+    int count = 0;
     while(texte.get(c)){
-        arbre = modification(arbre, std::string(1, c));
+        std::string s = std::string(1, c);
+        compress_char(arbre, c, octet, count, texte_compresse);
+        arbre = modification(arbre, s);
         std::cout << "Ajout de " << c << std::endl;
     }
+
+    if(count != 0){
+        texte_compresse.put(octet); 
+        texte_compresse.put((uint8_t)count);
+    } else {
+        texte_compresse.put((uint8_t)8);
+    }
+
 
     printTree(arbre->racine);
 
     printCodesArbre(*arbre);
+
+    return 0;
+}
+
+int decompresse_huffman(int argc, char **argv){
+    string filename = argv[2];
+    string outname = "unzipped_" + filename;
+
+    ifstream texte_compresse(filename, ios::binary);
+    ofstream texte(outname);
+
+    if(!texte.is_open() || !texte_compresse.is_open()){
+        cout << "Erreur à l'ouveture des fichiers\n";
+        return 1;
+    } 
+
+    char c;
+    std::vector<uint8_t> octets;
+    while(texte_compresse.get(c)){
+        octets.emplace_back(c);
+    }
+
+    Arbre *arbre = arbreVide();
+
+    int count_bucket = 0;
+    int count = 0;
+    char buf = 0;
+    Noeud *current = arbre->racine;
+    while(count_bucket < octets.size()){
+        std::cout << "count bucket : " << count_bucket << ", count_octet : " << count << std::endl;
+        if(count_bucket == octets.size()-2 && count >= octets[octets.size()-1]) break;
+
+        int direction = (octets[count_bucket] >> (7 - count)) & 1;
+        std::cout << "La actuellement je suis entrain de lire le bit : " << direction << std::endl;
+        count++;
+        if(count == 8){
+            count = 0;
+            count_bucket++;
+        }
+        current = parcourirNoeud(current, direction);
+
+        if(current->valeur == "#"){
+            char buf = 0;
+            for(int i = 0; i < 8; i++){
+                if(count >= 8){
+                    count = 0;
+                    count_bucket++;
+                    if(count_bucket >= octets.size()) break;
+                }
+
+                int bit = (octets[count_bucket] >> (7 - count)) & 1;
+                buf |= (bit << (7 - i));
+
+                count++;
+            }
+            std::cout << "ajout du nouveau caractère : " << buf << std::endl;
+            printTree(arbre->racine);
+            texte.put(buf);
+            arbre = modification(arbre, std::string(1, buf));
+            current = arbre->racine;
+        }
+        else if(current->valeur != ""){
+            std::cout << "je suis arrivé sur ce cas là avec la valeur : " << current->valeur << std::endl;
+            printTree(arbre->racine);
+            char decoded_char = current->valeur[0];
+            texte.put(decoded_char);
+            arbre = modification(arbre, std::string(1, decoded_char));
+            current = arbre->racine;
+        }
+    }
+
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    if(argc == 2 && strcmp(argv[1], "-test") == 0) test();
+    else if (argc == 3 && strcmp(argv[1], "-c") == 0) return compresse_huffman(argc, argv);
+    else if (argc == 3 && strcmp(argv[1], "-d") == 0) return decompresse_huffman(argc, argv);
+    else{
+        printf("usage : %s <filename>\n",argv[1]);
+        return 1;
+    }
 }

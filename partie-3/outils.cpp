@@ -5,6 +5,9 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <cassert>
+#include <stdint.h>
+#include <iostream>
+#include <fstream>
 
 void printNoeud(Noeud* n, std::string indent, bool last, std::unordered_set<Noeud*>& visites) {
     if (!n) return;
@@ -49,6 +52,66 @@ void afficherArbre(const Arbre& A) {
     }
     std::unordered_set<Noeud*> visites;
     printNoeud(A.racine, "", true, visites);
+}
+
+void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count, std::ofstream &output) {
+    bool isNew = false;
+    std::string keyTable = std::string(1, character);
+    if(arbre->caracteres.find(keyTable) == arbre->caracteres.end()){
+        isNew = true;
+        keyTable = "#"; // on utilise le NYT
+    }
+
+    std::cout << "Je suis dans le cas de : " << character << std::endl;
+
+    // On récupère le noeud courant
+    Noeud *courant = arbre->caracteres[keyTable];
+
+    // On construit le code binaire depuis la feuille vers la racine
+    std::vector<int> bits;
+    if(courant->parent == nullptr && courant->valeur == "#") bits.push_back(0);
+    while(courant->parent != nullptr){
+        if(courant->parent->enfant_droit == courant){
+            std::cout << "j'ai push le bit 1" << std::endl;
+            bits.push_back(1);
+        }
+        else{
+            std::cout << "j'ai push le bit 0" << std::endl;
+            bits.push_back(0);
+        }
+        courant = courant->parent;
+    }
+
+    // On écrit les bits de la racine vers la feuille
+    for(int i = bits.size()-1; i >= 0; i--){
+        std::cout << "ok maintenant je push lui : " << bits[i] << std::endl;
+        octet |= (bits[i] << (7 - count));
+        count++;
+        if(count == 8){
+            std::bitset<8> b(octet);
+            std::cout << "cas 1 : Binaire : " << b << std::endl;
+            output.put(octet);
+            octet = 0;
+            count = 0;
+        }
+    }
+
+    // Si caractère nouveau, écrire les 8 bits ASCII
+    if(isNew){
+        for(int i = 7; i >= 0; i--){
+            int b = (character >> i) & 1;
+            std::cout << "Je suis entrain de mettre le bit courant : " << b << std::endl;
+            octet |= (b << (7 - count));
+            count++;
+            if(count == 8){
+                output.put(octet);
+                std::bitset<8> b(octet);
+                std::cout << "cas 2 : Binaire : " << b << std::endl;
+                octet = 0;
+                count = 0;
+            }
+        }
+    }
 }
 
 /*void printTree(Noeud* node, int indent = 0) {
@@ -119,6 +182,7 @@ Arbre *arbreVide() {
     a->racine = noeud("#", 0, nullptr, nullptr, nullptr, nullptr, nullptr);
     a->special = a->racine;
     a->caracteres.clear();
+    a->caracteres["#"] = a->special;
     return a;
 }
 
@@ -350,4 +414,12 @@ Arbre *traitement(Arbre *arbre, Noeud *noeud) {
         //std::cout << "Appel récursif de traitement sur : " << toString(m->parent) << std::endl;
         return traitement(arbre, m->parent);
     }
+}
+
+Noeud *parcourirNoeud(Noeud *source, int direction){
+    if(source->valeur == "#" && source->parent == nullptr){
+        return source;
+    }
+    if(direction == 0) return source->enfant_gauche;
+    return source->enfant_droit;
 }
