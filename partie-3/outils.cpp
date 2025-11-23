@@ -51,6 +51,53 @@ void afficherArbre(const Arbre& A) {
     printNoeud(A.racine, "", true, visites);
 }
 
+/*void printTree(Noeud* node, int indent = 0) {
+    if (node == nullptr) return;
+
+    // Affiche d'abord le sous-arbre droit
+    printTree(node->enfant_droit, indent + 4);
+
+    // Indentation
+    if (indent > 0)
+        std::cout << std::string(indent, ' ');
+
+    // Affiche le noeud
+    if (node->prec_gdbh != nullptr && node->suiv_gdbh != nullptr)
+        std::cout << "[" << node->valeur << ":" << node->poids << ":" << node->prec_gdbh->valeur << ":" << node->suiv_gdbh->valeur << "]" << std::endl;
+    else
+    std::cout << "[" << node->valeur << ":" << node->poids << "]" << std::endl;
+
+    // Sous-arbre gauche
+    printTree(node->enfant_gauche, indent + 4);
+}*/
+
+std::string toString(Noeud *node) {
+    if (node == nullptr) return "nullptr";
+    else {
+        std::string p;
+        std::string g;
+        std::string d;
+        std::string pr;
+        std::string s;
+        if (node->parent == nullptr) p = "nullptr";
+        else p = node->parent->valeur;
+
+        if (node->enfant_gauche == nullptr) g = "nullptr";
+        else g = node->enfant_gauche->valeur;
+
+        if (node->enfant_droit == nullptr) d = "nullptr";
+        else d = node->enfant_droit->valeur;
+
+        if (node->prec_gdbh == nullptr) pr = "nullptr";
+        else pr = node->prec_gdbh->valeur;
+
+        if (node->suiv_gdbh == nullptr) s = "nullptr";
+        else s = node->suiv_gdbh->valeur;
+
+        return "{valeur:" + node->valeur + ",parent:" + p + ",gauche:" + g + ",droit:" + d + ",prec:" + pr + ",suiv:" + s + "}";
+    }
+}
+
 /* Constructeurs */
 
 /* Initialise un noeud */
@@ -79,30 +126,33 @@ Arbre *arbreVide() {
 
 /* Remplace la feuille # par un noeud dont le fils gauche est la feuille #
    et le fils droit est un nouveau noeud contenant le nouveau symbole. */
-void remplaceSpecial(const std::string &sym, Arbre *a) {
-    Noeud *old_suiv = a->special->suiv_gdbh;
-    Noeud *n1 = noeud("", 1, a->special->parent, a->special, nullptr, nullptr, old_suiv);
-    Noeud *n2 = noeud(sym, 1, n1, nullptr, nullptr, a->special, n1);
+void remplaceSpecial(Noeud *spec, const std::string &sym, Arbre *a) {
+    Noeud *n2 = noeud(sym, 1, nullptr, nullptr, nullptr, spec, nullptr);
+    Noeud *n1 = noeud("", 1, spec->parent, spec, n2, n2, spec->suiv_gdbh);
 
-    Noeud *p_spe = a->special->parent;
-
-    n1->enfant_droit = n2;
-    a->special->suiv_gdbh = n2;
+    n2->parent = n1;
     n2->suiv_gdbh = n1;
-    n1->suiv_gdbh = old_suiv;
-    n2->prec_gdbh = a->special;
-    n1->prec_gdbh = n2;
-    if (old_suiv) old_suiv->prec_gdbh = n1;
-    a->special->parent = n1;
+
+    spec->parent = n1;
+    spec->suiv_gdbh = n2;
+
+    if(n1->parent != nullptr) {
+        (n1->parent)->enfant_gauche = n1;
+    }
+
+    if(n1->suiv_gdbh != nullptr) {
+        (n1->suiv_gdbh)->prec_gdbh = n1;
+    }
+
     a->caracteres[sym] = n2;
 
-    if(p_spe != nullptr) p_spe -> enfant_gauche = n1;
 }
 
 /* Retourne le dernier noeud dans le parcourt GDBH ayant le même poids que le noeuds donné en argument */
 Noeud *finBloc(Noeud *q) {
     assert(q != nullptr);
     int poids = q->poids;
+    //std::cout << "Q poids : " << poids << std::endl;
     Noeud *temp = q;
     while(q != nullptr && q->poids == poids && temp->suiv_gdbh != nullptr && temp->suiv_gdbh->poids == poids) temp = temp->suiv_gdbh;
     return temp;
@@ -125,9 +175,9 @@ bool gammaIncrementable(Noeud *q) {
 Noeud *trouverM(Noeud *Q) {
     if (Q == nullptr) return nullptr;
     if (Q->suiv_gdbh == nullptr) return Q;
-    else if (Q->poids == (Q->suiv_gdbh)->poids) return Q;
+    else if (Q->poids >= (Q->suiv_gdbh)->poids) return Q;
     else{
-        std::cout << "Il échange mal ? : " << Q << std::endl;
+        //std::cout << "Il échange mal ? : " << Q << std::endl;
         return trouverM(Q->parent);
     }
 }
@@ -138,70 +188,103 @@ void incrementerQaQM(Noeud *Q, Noeud *Q_m) {
     Noeud *n = Q;
     while (n != nullptr && n != Q_m) {
         n->poids++;
+        //std::cout << "INC : " << n->valeur << ", " << n->poids << std::endl;
         n = n->parent;
     }
     if (n == Q_m) n->poids++;
+    //std::cout << "INC : " << n->valeur << ", " << n->poids << std::endl;
 }
 
-/* Echange entre le sous-arbre enraciné en Q_m avec le sous-arbre enraciné en Q_b */
-void echange (struct Noeud *Q_m, struct Noeud *Q_b) { 
-    if(Q_m == Q_b) return; // rien faire si c'est le même noeud
-
-    /* Echanger le fils gauche et le fils droit s'ils ont le même père */
+void echange(Noeud *Q_m, Noeud *Q_b) {
+    if (Q_m == Q_b) exit(1);
+    // Cas où Q_m et Q_b sont frères
     if (Q_m->parent == Q_b->parent) {
-        puts("MEME PARENT");
-        struct Noeud *gauche = (Q_m->parent)->enfant_gauche;
-        (Q_m->parent)->enfant_gauche = (Q_m->parent)->enfant_droit;
-        (Q_m->parent)->enfant_droit = gauche;
-        Q_m->parent->prec_gdbh = Q_m;
+        //puts("MEME PARENTS\n");
+        // Changements pour le père
+        Noeud *pere = Q_m->parent;
+        pere->enfant_gauche = Q_b;
+        pere->enfant_droit = Q_m;
+        if (Q_b->suiv_gdbh == pere) pere->prec_gdbh = Q_m;
+
+        // Changements pour Q_m et Q_b
+        Noeud *prec_m = Q_m->prec_gdbh;
         Q_m->prec_gdbh = Q_b;
-        Q_b->suiv_gdbh = Q_m;
-    }
-
-    /* Cas où ils n'ont pas le même parent */
-    else {
-        puts("PARENTS DIFF");
-        if ((Q_m->parent)->enfant_gauche == Q_m){
-            puts("Si je suis l'enfant gauche de mon parent (Q_m)");
-            (Q_m->parent)->enfant_gauche = Q_b;
-        }
-        else { 
-            puts("Si je suis l'enfant droit de mon parent (Q_m)");
-            (Q_m->parent)->enfant_droit = Q_b;
-            (Q_m->parent)->prec_gdbh = Q_b;
-        }
-        Q_b->parent = (Q_m->parent);
-
-        if ((Q_b->parent)->enfant_gauche == Q_b){
-            puts("Si je suis l'enfant gauche de mon parent (Q_b)");
-            (Q_b->parent)->enfant_gauche = Q_m;
-        }
-        else {
-            puts("Si je suis l'enfant droit de mon parent (Q_b)");
-            (Q_b->parent)->enfant_droit = Q_m;
-            (Q_b->parent)->prec_gdbh = Q_m;
-        }
-        Q_m->parent = (Q_b->parent);
-
-        struct Noeud* prec_m = Q_m->prec_gdbh; 
-        struct Noeud* suiv_m = Q_m->suiv_gdbh; 
-
-        if (Q_b->prec_gdbh == Q_m){
-            puts("verification a");
-            Q_m->prec_gdbh = Q_b;
-        }
-        else{
-            puts("verification b");
-            Q_m->prec_gdbh = Q_b->prec_gdbh;
-        }
-        Q_m->suiv_gdbh = Q_b->suiv_gdbh; 
+        Q_m->suiv_gdbh = Q_b->suiv_gdbh;
 
         Q_b->prec_gdbh = prec_m;
-        Q_b->suiv_gdbh = suiv_m;
-    }    
+        Q_b->suiv_gdbh = Q_m;
 
-    puts("suivant du gamin");
-    (Q_m->prec_gdbh)->suiv_gdbh = Q_b;
+        // Changements pour l'ancien précédent de Q_m dans l'ordre GDBH s'il existait
+        if (prec_m != nullptr) {
+            prec_m->suiv_gdbh = Q_b;
+        }
+    }
+    
+    // Cas où Q_m et Q_b ne sont pas frères
+    else {
+        // Cas où ils se suivent dans l'ordre GDBH
+        if (Q_m->suiv_gdbh == Q_b) {
+            //puts("PARENTS != MAIS LIEN\n");
+            (Q_m->parent)->enfant_droit = Q_b;
+            (Q_b->parent)->enfant_gauche = Q_m;
+
+            (Q_m->prec_gdbh)->suiv_gdbh = Q_b;
+            (Q_b->suiv_gdbh)->prec_gdbh = Q_m;
+
+            Noeud *prec_m = Q_m->prec_gdbh;
+            Noeud *suiv_b = Q_b->suiv_gdbh;
+            Noeud *pere_m = Q_m->parent;
+            Q_m->suiv_gdbh = suiv_b;
+            Q_m->prec_gdbh = Q_b;
+            Q_m->parent = Q_b->parent;
+
+            Q_b->prec_gdbh = prec_m;
+            Q_b->suiv_gdbh = Q_m;
+            Q_b->parent = pere_m;
+        }
+
+        // Cas où ils n'ont aucun lien 
+        else {
+            //puts("RIEN EN COMMUN\n");
+            Noeud *pere_m = Q_m->parent;
+            if (pere_m->enfant_gauche == Q_m) pere_m->enfant_gauche = Q_b;
+            else pere_m->enfant_droit = Q_b;
+            Noeud *pere_b = Q_b->parent;
+            if (pere_b->enfant_gauche == Q_b) pere_b->enfant_gauche = Q_m;
+            else pere_b->enfant_droit = Q_m;
+            Noeud *prec_m = Q_m->prec_gdbh;
+            Noeud *suiv_m = Q_m->suiv_gdbh;
+
+            Q_m->parent = Q_b->parent;
+            Q_m->prec_gdbh = Q_b->prec_gdbh;
+            if (Q_m->prec_gdbh != nullptr) (Q_m->prec_gdbh)->suiv_gdbh = Q_m;
+            Q_m->suiv_gdbh = Q_b->suiv_gdbh;
+            if (Q_m->suiv_gdbh != nullptr) (Q_m->suiv_gdbh)->prec_gdbh = Q_m;
+
+            Q_b->parent = pere_m;
+            Q_b->prec_gdbh = prec_m;
+            if (Q_b->prec_gdbh != nullptr) (Q_b->prec_gdbh)->suiv_gdbh = Q_b;
+            Q_b->suiv_gdbh = suiv_m;
+            if (Q_b->suiv_gdbh != nullptr) (Q_b->suiv_gdbh)->prec_gdbh = Q_b;
+        }
+    }
+
+    if (Q_m->prec_gdbh == Q_m) {
+        puts("erreur lors de l'échange, prec m = m\n");
+        //exit(1);
+    }
+    else if (Q_m->suiv_gdbh == Q_m ) {
+        puts("erreur lors de l'échange, suiv m = m\n");
+        //exit(1);
+    }
+    else if (Q_b->prec_gdbh == Q_b) {
+        puts("erreur lors de l'échange, prec b = b\n");
+        //exit(1);
+    }
+    else if (Q_b->suiv_gdbh == Q_b) {
+        puts("erreur lors de l'échange, suiv b = b\n");
+        //exit(1);
+    }
 }
 
 /* Compression */
@@ -209,26 +292,27 @@ void echange (struct Noeud *Q_m, struct Noeud *Q_b) {
 // TODO: fonction modification
 Arbre *modification(Arbre *arbre, const std::string &symbole) {
     Noeud *q = nullptr;
-    afficherArbre(*arbre);
+    //afficherArbre(*arbre);
     if(arbre->racine == arbre->special){
-        std::cout << "L'arbre est vide : " << symbole << std::endl;
-        remplaceSpecial(symbole, arbre);
+        //std::cout << "L'arbre est vide : " << symbole << std::endl;
+        remplaceSpecial(arbre->special, symbole, arbre);
         arbre->racine = arbre->special->parent;
         return arbre;
     }
 
     else if(arbre->caracteres.find(symbole) == arbre->caracteres.end()){
-        std::cout << "L'arbre ne contient pas le caractère : " << symbole << std::endl;
+        //std::cout << "L'arbre ne contient pas le caractère : " << symbole << std::endl;
         q = arbre->special->parent;
-        remplaceSpecial(symbole, arbre);
+        remplaceSpecial(arbre->special, symbole, arbre);
     }
 
     else{
-        std::cout << "L'arbre contient déjà le caractère : " << symbole << std::endl;
+        //std::cout << "L'arbre contient déjà le caractère : " << symbole << std::endl;
         q = arbre->caracteres[symbole];
         if((q->parent->enfant_droit == arbre->special || q->parent->enfant_gauche == arbre->special) && (q->parent == finBloc(q))){
-            puts("En plus je suis l'enfant et je suis fin bloc ! j'suis pas un boss ?");
-            q->poids = 1;
+            //puts("En plus je suis l'enfant et je suis fin bloc ! j'suis pas un boss ?");
+            q->poids++;
+            //std::cout << "nouveau poids Q : " << q->poids << std::endl; 
             q = q->parent;
         }
     }
@@ -238,25 +322,32 @@ Arbre *modification(Arbre *arbre, const std::string &symbole) {
 
 // TODO: fonction traitement
 Arbre *traitement(Arbre *arbre, Noeud *noeud) {
-    puts("est-ce que je passe par là");
+    //puts("est-ce que je passe par là");
+    //std::cout << "Q poids : " << noeud->poids << std::endl;
     if(gammaIncrementable(noeud)){
-        std::cout << "Le gamma est incrémentable !!!!" << std::endl;
+        //std::cout << "Le gamma est incrémentable !!!!" << std::endl;
+        //std::cout << "poids de Q (" << noeud->valeur << ") : " << noeud->poids << std::endl;
         incrementerQaQM(noeud, arbre->racine);
-        puts("j'ai bien incrémenté :)))))))))");
+        //puts("j'ai bien incrémenté :)))))))))");
+        //std::cout << "poids de Q (" << noeud->valeur << ") : " << noeud->poids << std::endl;
         //afficherArbre(*arbre);
+        //printTree(arbre->racine);
         return arbre;
     }
     else{
-        std::cout << "j'suis pas incrémentable :(" << std::endl;
+        //std::cout << "j'suis pas incrémentable :(" << std::endl;
+        //std::cout << "Q : " << toString(noeud) << std::endl;
         Noeud *m = trouverM(noeud);
-        puts("j'ai bien trouverM :)))))))))");
-        Noeud *b = finBloc(noeud);
-        puts("j'ai bien finBloc :)))))))))");
+        //std::cout << "M trouvé : " << toString(m) << std::endl;
+        Noeud *b = finBloc(m);
+        //std::cout << "B trouvé : " << toString(b) << std::endl;
         incrementerQaQM(noeud, m);
-        puts("j'ai bien incrémenté :DDDDDDDD");
+        //puts("j'ai bien incrémenté :DDDDDDDD");
         echange(m, b);
-        puts("j'me suis échangé x)");
+        //puts("j'me suis échangé x)");
+        //printTree(arbre->racine);
         //afficherArbre(*arbre);
+        //std::cout << "Appel récursif de traitement sur : " << toString(m->parent) << std::endl;
         return traitement(arbre, m->parent);
     }
 }

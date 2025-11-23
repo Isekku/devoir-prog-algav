@@ -102,6 +102,20 @@ void printCodesArbre(const Arbre& arbre) {
     printCodes(arbre.racine, "");
 }
 
+void printTree(Noeud* node, int indent = 0) {
+    if (node == nullptr) return;
+
+    printTree(node->enfant_droit, indent + 4);
+
+    if (indent > 0) std::cout << std::string(indent, ' ');
+
+    if (node->valeur.empty()) std::cout << "[" << node->poids << "]" << std::endl;
+    else std::cout << "[" << node->valeur << ":" << node->poids << "]" << std::endl;
+
+    printTree(node->enfant_gauche, indent + 4);
+}
+
+
 int main(int argc, char **argv) {
     if(argc != 2){
         printf("usage : %s <filename>\n",argv[1]);
@@ -127,7 +141,10 @@ int main(int argc, char **argv) {
     char c;
     while(texte.get(c)){
         arbre = modification(arbre, std::string(1, c));
+        std::cout << "Ajout de " << c << std::endl;
     }
+
+    printTree(arbre->racine);
 
     printCodesArbre(*arbre);
 }

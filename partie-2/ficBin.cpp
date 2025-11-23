@@ -1,7 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <stdbool.h>
+#include <string>
+#include <iostream>
+#include <fstream>
+#include <ios>
 
 bool verifier_extension(const char *filename, const char *ext) {
     const char *point = strrchr(filename, '.'); 
@@ -15,15 +18,11 @@ char valueToHex(int value) {
     return 'A' + (value - 10);
 }
 
-void lecture (const char *filename) {
-    FILE *fb = fopen(filename, "r");
-    if (!fb) {
-        perror("Erreur lors de l'ouverture du fichier binaire");
-        return;
-    }
+void lecture (std::string filename) {
+    std::ifstream fb(filename, std::ios::binary);
 
-    int octet;
-    while ((octet = fgetc(fb)) != EOF) {
+    char octet;
+    while (fb.get(octet)) {
         for (int i = 7; i >= 0; i--) {
             printf("%c", (octet & (1 << i)) ? '1' : '0');
         }
@@ -31,20 +30,19 @@ void lecture (const char *filename) {
     }
 
     printf("\n");
-    fclose(fb);
+    fb.close();
 }
 
-void ecriture (const char * ficText, const char * ficBin) {
-    FILE *ft = fopen(ficText, "r");
-    if (!ft) {
-        perror("Erreur lors de l'ouverture du fichier textuel");
-        return;
+void ecriture (std::string ficText, std::string ficBin) {
+
+    std::ifstream ft(ficText, std::ios::binary);
+    if (!ft.is_open()) {
+        std::cerr << "Erreur: impossible d'ouvrir " << ficText << "\n";
     }
 
-    FILE *fb = fopen(ficBin, "wb");
-    if (!fb) {
-        perror("Erreur lors de l'ouverture du fichier binaire");
-        return;
+    std::ofstream fb(ficBin, std::ios::binary);
+    if (!fb.is_open()) {
+        std::cerr << "Erreur: impossible d'ouvrir " << ficBin << "\n";
     }
 
     char bit;
@@ -52,23 +50,22 @@ void ecriture (const char * ficText, const char * ficBin) {
     int v1 = 0;
     int v2 = 0;
 
-    while ((bit = fgetc(ft)) != EOF) {
+    while (ft.get(bit)) {
+        if (bit != '0' && bit != '1') continue;
+
+        int b = bit - '0';
+
         if (compteur < 4) {
-            v1 = (v1 << 1) | (bit - '0');
-        }
-        else {
-            v2 = (v2 << 1) | (bit - '0');
+            v1 = (v1 << 1) | b;
+        } else {
+            v2 = (v2 << 1) | b;
         }
 
-        compteur++; 
+        compteur++;
 
         if (compteur == 8) {
-            char hex[3];
-            hex[0] = valueToHex(v1);
-            hex[1] = valueToHex(v2); 
-            hex[2] = '\0';
-            unsigned char octet = (unsigned char) strtol(hex, NULL, 16);
-            fputc(octet, fb);
+            unsigned char octet = (v1 << 4) | v2;
+            fb.put(octet);
             compteur = 0;
             v1 = 0;
             v2 = 0;
@@ -82,16 +79,12 @@ void ecriture (const char * ficText, const char * ficBin) {
         } else {
             v2 <<= (8 - compteur);
         }
-        char hex[3];
-        hex[0] = valueToHex(v1);
-        hex[1] = valueToHex(v2); 
-        hex[2] = '\0';
-        unsigned char octet = (unsigned char) strtol(hex, NULL, 16);
-        fputc(octet, fb);
+        unsigned char octet = (v1 << 4) | v2;
+        fb.put(octet);
     }
 
-    fclose(ft);
-    fclose(fb);
+    ft.close();
+    fb.close();
 }
 
 int main (int argc, char *argv[]) {
