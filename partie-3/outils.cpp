@@ -72,11 +72,11 @@ void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &coun
     if(courant->parent == nullptr && courant->valeur == "#") bits.push_back(0);
     while(courant->parent != nullptr){
         if(courant->parent->enfant_droit == courant){
-            std::cout << "j'ai push le bit 1" << std::endl;
+            //std::cout << "j'ai push le bit 1" << std::endl;
             bits.push_back(1);
         }
         else{
-            std::cout << "j'ai push le bit 0" << std::endl;
+            //std::cout << "j'ai push le bit 0" << std::endl;
             bits.push_back(0);
         }
         courant = courant->parent;
@@ -84,12 +84,12 @@ void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &coun
 
     // On écrit les bits de la racine vers la feuille
     for(int i = bits.size()-1; i >= 0; i--){
-        std::cout << "ok maintenant je push lui : " << bits[i] << std::endl;
+        //std::cout << "ok maintenant je push lui : " << bits[i] << std::endl;
         octet |= (bits[i] << (7 - count));
         count++;
         if(count == 8){
-            std::bitset<8> b(octet);
-            std::cout << "cas 1 : Binaire : " << b << std::endl;
+            //std::bitset<8> b(octet);
+            //std::cout << "cas 1 : Binaire : " << b << std::endl;
             output.put(octet);
             octet = 0;
             count = 0;
@@ -100,13 +100,13 @@ void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &coun
     if(isNew){
         for(int i = 7; i >= 0; i--){
             int b = (character >> i) & 1;
-            std::cout << "Je suis entrain de mettre le bit courant : " << b << std::endl;
+            //std::cout << "Je suis entrain de mettre le bit courant : " << b << std::endl;
             octet |= (b << (7 - count));
             count++;
             if(count == 8){
                 output.put(octet);
                 std::bitset<8> b(octet);
-                std::cout << "cas 2 : Binaire : " << b << std::endl;
+                //std::cout << "cas 2 : Binaire : " << b << std::endl;
                 octet = 0;
                 count = 0;
             }
@@ -216,7 +216,7 @@ void remplaceSpecial(Noeud *spec, const std::string &sym, Arbre *a) {
 Noeud *finBloc(Noeud *q) {
     assert(q != nullptr);
     int poids = q->poids;
-    //std::cout << "Q poids : " << poids << std::endl;
+    std::cout << "Q poids : " << poids << std::endl;
     Noeud *temp = q;
     while(q != nullptr && q->poids == poids && temp->suiv_gdbh != nullptr && temp->suiv_gdbh->poids == poids) temp = temp->suiv_gdbh;
     return temp;
@@ -261,9 +261,11 @@ void incrementerQaQM(Noeud *Q, Noeud *Q_m) {
 
 void echange(Noeud *Q_m, Noeud *Q_b) {
     if (Q_m == Q_b) exit(1);
+    std::cout << "Q_m : " << toString(Q_m) << std::endl;
+    std::cout << "Q_b : " << toString(Q_b) << std::endl;
     // Cas où Q_m et Q_b sont frères
     if (Q_m->parent == Q_b->parent) {
-        //puts("MEME PARENTS\n");
+        puts("MEME PARENTS\n");
         // Changements pour le père
         Noeud *pere = Q_m->parent;
         pere->enfant_gauche = Q_b;
@@ -272,6 +274,7 @@ void echange(Noeud *Q_m, Noeud *Q_b) {
 
         // Changements pour Q_m et Q_b
         Noeud *prec_m = Q_m->prec_gdbh;
+        Noeud *suiv_b = Q_b->suiv_gdbh;
         Q_m->prec_gdbh = Q_b;
         Q_m->suiv_gdbh = Q_b->suiv_gdbh;
 
@@ -279,16 +282,17 @@ void echange(Noeud *Q_m, Noeud *Q_b) {
         Q_b->suiv_gdbh = Q_m;
 
         // Changements pour l'ancien précédent de Q_m dans l'ordre GDBH s'il existait
-        if (prec_m != nullptr) {
-            prec_m->suiv_gdbh = Q_b;
-        }
+        if (prec_m != nullptr) prec_m->suiv_gdbh = Q_b;
+
+        if (suiv_b != nullptr) suiv_b->prec_gdbh = Q_m;
+
     }
     
     // Cas où Q_m et Q_b ne sont pas frères
     else {
         // Cas où ils se suivent dans l'ordre GDBH
         if (Q_m->suiv_gdbh == Q_b) {
-            //puts("PARENTS != MAIS LIEN\n");
+            puts("PARENTS != MAIS LIEN\n");
             (Q_m->parent)->enfant_droit = Q_b;
             (Q_b->parent)->enfant_gauche = Q_m;
 
@@ -309,7 +313,7 @@ void echange(Noeud *Q_m, Noeud *Q_b) {
 
         // Cas où ils n'ont aucun lien 
         else {
-            //puts("RIEN EN COMMUN\n");
+            puts("RIEN EN COMMUN\n");
             Noeud *pere_m = Q_m->parent;
             if (pere_m->enfant_gauche == Q_m) pere_m->enfant_gauche = Q_b;
             else pere_m->enfant_droit = Q_b;
@@ -400,18 +404,18 @@ Arbre *traitement(Arbre *arbre, Noeud *noeud) {
     }
     else{
         //std::cout << "j'suis pas incrémentable :(" << std::endl;
-        //std::cout << "Q : " << toString(noeud) << std::endl;
+        std::cout << "Q : " << toString(noeud) << std::endl;
         Noeud *m = trouverM(noeud);
-        //std::cout << "M trouvé : " << toString(m) << std::endl;
+        std::cout << "M trouvé : " << toString(m) << std::endl;
         Noeud *b = finBloc(m);
-        //std::cout << "B trouvé : " << toString(b) << std::endl;
+        std::cout << "B trouvé : " << toString(b) << std::endl;
         incrementerQaQM(noeud, m);
-        //puts("j'ai bien incrémenté :DDDDDDDD");
+        puts("j'ai bien incrémenté :DDDDDDDD");
         echange(m, b);
-        //puts("j'me suis échangé x)");
+        puts("j'me suis échangé x)");
         //printTree(arbre->racine);
         //afficherArbre(*arbre);
-        //std::cout << "Appel récursif de traitement sur : " << toString(m->parent) << std::endl;
+        std::cout << "Appel récursif de traitement sur : " << toString(m->parent) << std::endl;
         return traitement(arbre, m->parent);
     }
 }

@@ -110,8 +110,14 @@ void printTree(Noeud* node, int indent = 0) {
 
     if (indent > 0) std::cout << std::string(indent, ' ');
 
-    if (node->valeur.empty()) std::cout << "[" << node->poids << "]" << std::endl;
-    else std::cout << "[" << node->valeur << ":" << node->poids << "]" << std::endl;
+    if (node->valeur.empty()) {
+        if (node->suiv_gdbh == nullptr) std::cout << "[" << node->poids << "]" << std::endl;
+        else std::cout << "[" << node->poids << ":" << node->prec_gdbh->valeur << ":" << node->suiv_gdbh->valeur << "]" << std::endl;
+    }
+    else {
+        if (node->prec_gdbh == nullptr) std::cout << "[" << node->valeur << ":" << node->poids << "]" << std::endl;
+        else std::cout << "[" << node->valeur << ":" << node->poids << ":" << node->prec_gdbh->valeur << ":" << node->suiv_gdbh->valeur << "]" << std::endl;
+    }
 
     printTree(node->enfant_gauche, indent + 4);
 }
@@ -124,6 +130,8 @@ int compresse_huffman(int argc, char **argv){
     ofstream texte_compresse(outname, ios::binary);
 
     if(!texte.is_open() || !texte_compresse.is_open()){
+        if(!texte.is_open()) cout << "Le texte à compressé pose problème" << endl;
+        if(!texte_compresse.is_open()) cout << "Le fichier compressé ne veut pas s'être créer" << endl;
         cout << "Erreur à l'ouveture des fichiers\n";
         return 1;
     }
@@ -138,7 +146,8 @@ int compresse_huffman(int argc, char **argv){
         std::string s = std::string(1, c);
         compress_char(arbre, c, octet, count, texte_compresse);
         arbre = modification(arbre, s);
-        std::cout << "Ajout de " << c << std::endl;
+        printTree(arbre->racine);
+        //std::cout << "Ajout de " << c << std::endl;
     }
 
     if(count != 0){
