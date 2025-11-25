@@ -1,5 +1,5 @@
-#ifndef OUTILS_H
-#define OUTILS_H
+#ifndef ARBRE_H
+#define ARBRE_H
 
 #include <string>
 #include <unordered_map>
@@ -37,6 +37,6 @@ void echange(Noeud *Q_m, Noeud *Q_b);
 Arbre *modification(Arbre *arbre, const std::string &symbole); 
 Arbre *traitement(Arbre *arbre, Noeud *noeud);      
 void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count, std::ofstream &output);
-Noeud *parcourirNoeud(Noeud *source, int direction);         
+Noeud *parcourirNoeud(Noeud *source, int direction);    
 
-#endif // OUTILS_H
+#endif 
