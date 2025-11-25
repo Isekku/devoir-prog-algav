@@ -170,6 +170,7 @@ void afficherArbrePDF(const Arbre &A, const std::string &fichierPDF = "arbre.pdf
 
     if (code != 0) {
         std::cerr << "Fichier arbre.dot créé, mais il faut installer Graphviz !\n";
+        std::remove(fichierPDF.c_str());
     } else {
         std::cout << "PDF généré : " << fichierPDF << "\n";
     }

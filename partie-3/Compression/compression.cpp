@@ -76,9 +76,9 @@ Noeud *parcourirNoeud(Noeud *source, int direction){
     return source->enfant_droit;
 }
 
-int decompresse_huffman(int argc, char **argv){
+int decompresse_huffman(char **argv){
     string filename = argv[2];
-    string outname = "unzipped_" + filename;
+    string outname = argv[3];
 
     ifstream texte_compresse(filename, ios::binary);
     ofstream texte(outname);
@@ -96,9 +96,8 @@ int decompresse_huffman(int argc, char **argv){
 
     Arbre *arbre = arbreVide();
 
-    int count_bucket = 0;
+    size_t count_bucket = 0;
     int count = 0;
-    char buf = 0;
     Noeud *current = arbre->racine;
     while(count_bucket < octets.size()){
         std::cout << "count bucket : " << count_bucket << ", count_octet : " << count << std::endl;
@@ -146,9 +145,19 @@ int decompresse_huffman(int argc, char **argv){
     return 0;
 }
 
-int compresse_huffman(int argc, char **argv){
+int compresse_huffman(char **argv){
     string filename = argv[2];
-    string outname = "compressed_" + filename;
+    string outname = argv[3];
+
+    size_t pos = filename.find_last_of(".");
+
+    string basename;
+    if (pos != string::npos) {
+        basename = filename.substr(0, pos);
+    } else {
+        basename = filename;
+    }
+    string arbrename = "arbre_" + basename + ".pdf";
     
     ifstream texte(filename);
     ofstream texte_compresse(outname, ios::binary);
@@ -183,7 +192,7 @@ int compresse_huffman(int argc, char **argv){
 
 
     //printTree(arbre->racine, 0);
-    afficherArbrePDF(*arbre, "arbre.pdf");
+    afficherArbrePDF(*arbre, arbrename);
 
     printCodesArbre(*arbre);
 
