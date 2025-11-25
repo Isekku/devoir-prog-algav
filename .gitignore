@@ -1,8 +1,30 @@
-# Ignorer les fichiers exécutables sans extension (Linux/Mac)
-*.[!.]*  # ça ignore tous les fichiers qui n'ont pas de point dans le nom
+# Ignore fichiers texte, binaires, JSON, PDF (dans tout le projet)
+**/*.txt
+**/*.bin
+**/*.json
+**/*.pdf
+**/*.dot
 
-# Ignorer les fichiers binaires
-*.bin
+# Ignore exécutables Linux / Mac
+**/main
+**/ficBin
+**/ficAleatoire
+**/*.out
+**/*.run
 
-# Ignorer les fichiers texte
-*.txt
+# Ignore exécutables Windows
+**/*.exe
+**/*.dll
+
+# Ignore objets et librairies C/C++
+**/*.o
+**/*.obj
+**/*.a
+**/*.lib
+**/*.so
+**/*.dylib
+
+# Dossiers de build
+build/
+bin/
+dist/
