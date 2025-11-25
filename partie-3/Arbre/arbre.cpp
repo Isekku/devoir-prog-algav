@@ -245,3 +245,12 @@ Arbre *traitement(Arbre *arbre, Noeud *noeud) {
         return traitement(arbre, m->parent);
     }
 }
+
+void libererNoeud(Noeud* n) {
+    if (n == nullptr) return;
+
+    libererNoeud(n->enfant_gauche);
+    libererNoeud(n->enfant_droit);
+
+    delete n;
+}

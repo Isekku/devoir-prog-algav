@@ -15,10 +15,20 @@ struct Noeud {
     Noeud *suiv_gdbh;
 };
 
+/* Mémoire */
+//void libererNoeud(Noeud *noeud);
+
 struct Arbre {
     Noeud *racine;
     std::unordered_map<std::string, Noeud*> caracteres;
     Noeud *special;
+
+    /*~Arbre() {
+        libererNoeud(racine);
+        racine = nullptr;
+        caracteres.clear();
+        special = nullptr;
+    }*/
 };
 
 /* Constructeurs */
@@ -37,6 +47,6 @@ void echange(Noeud *Q_m, Noeud *Q_b);
 Arbre *modification(Arbre *arbre, const std::string &symbole); 
 Arbre *traitement(Arbre *arbre, Noeud *noeud);      
 void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count, std::ofstream &output);
-Noeud *parcourirNoeud(Noeud *source, int direction);    
+Noeud *parcourirNoeud(Noeud *source, int direction); 
 
 #endif 
