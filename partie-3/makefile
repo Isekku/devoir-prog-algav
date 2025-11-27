@@ -1,6 +1,6 @@
 # Compiler
 CXX = g++
-CXXFLAGS = -fsanitize=address -g -std=c++17 -Wall -Wextra -Wpedantic -Werror -Wmissing-prototypes -Wmissing-declarations
+CXXFLAGS = -fsanitize=address -std=c++17 -Wall -Wextra -Wpedantic -Werror -Wmissing-prototypes -Wmissing-declarations
 
 # Sources
 SRC = main.cpp \
