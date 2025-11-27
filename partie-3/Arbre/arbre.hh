@@ -16,19 +16,19 @@ struct Noeud {
 };
 
 /* Mémoire */
-//void libererNoeud(Noeud *noeud);
+void libererNoeud(Noeud *noeud);
 
 struct Arbre {
     Noeud *racine;
     std::unordered_map<std::string, Noeud*> caracteres;
     Noeud *special;
 
-    /*~Arbre() {
+    ~Arbre() {
         libererNoeud(racine);
         racine = nullptr;
         caracteres.clear();
         special = nullptr;
-    }*/
+    }
 };
 
 /* Constructeurs */

@@ -5,6 +5,8 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <vector>
+#include <cstdint>
 
 using namespace std;
 
@@ -59,7 +61,6 @@ void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &coun
             count++;
             if(count == 8){
                 output.put(octet);
-                std::bitset<8> b(octet);
                 //std::cout << "cas 2 : Binaire : " << b << std::endl;
                 octet = 0;
                 count = 0;
@@ -142,6 +143,8 @@ int decompresse_huffman(char **argv){
         }
     }
 
+    delete arbre;
+
     return 0;
 }
 
@@ -195,6 +198,8 @@ int compresse_huffman(char **argv){
     afficherArbrePDF(*arbre, arbrename);
 
     printCodesArbre(*arbre);
+
+    delete arbre;
 
     return 0;
 }

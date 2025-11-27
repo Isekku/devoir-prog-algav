@@ -3,6 +3,8 @@
 
 #include <assert.h>
 #include <iostream>
+#include <string>
+#include <stdio.h>
 
 /* Constructeurs */
 
