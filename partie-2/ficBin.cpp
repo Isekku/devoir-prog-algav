@@ -105,10 +105,12 @@ int main (int argc, char *argv[]) {
     /* Cas où on veut lire un fichier binaire */
     if (strcmp(mode, "-l") == 0) {
         char *filename = argv[2];
+        /*
         if (!verifier_extension(filename, ".bin")) {
             printf("Il faut un fichier binaire \".bin\" pour le mode lecture\n");
             return 1;
         }
+        */
         lecture(filename);
     }
 

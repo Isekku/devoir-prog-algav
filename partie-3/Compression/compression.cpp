@@ -82,7 +82,7 @@ int decompresse_huffman(char **argv){
     string outname = argv[3];
 
     ifstream texte_compresse(filename, ios::binary);
-    ofstream texte(outname);
+    ofstream texte(outname, ios::binary);
 
     if(!texte.is_open() || !texte_compresse.is_open()){
         cout << "Erreur à l'ouveture des fichiers\n";
@@ -100,23 +100,32 @@ int decompresse_huffman(char **argv){
     size_t count_bucket = 0;
     int count = 0;
     Noeud *current = arbre->racine;
+    //int i = 0;
     while(count_bucket < octets.size()){
-        std::cout << "count bucket : " << count_bucket << ", count_octet : " << count << std::endl;
+        //std::cout << "Etape " << i++ << ": " << "count bucket : " << count_bucket << ", count_octet : " << count << std::endl;
+        if(count >= 8){
+            //puts("j'ai hissé le calamar 0");
+            count = 0;
+            count_bucket++;
+        }
         if(count_bucket == octets.size()-2 && count >= octets[octets.size()-1]) break;
 
         int direction = (octets[count_bucket] >> (7 - count)) & 1;
-        std::cout << "La actuellement je suis entrain de lire le bit : " << direction << std::endl;
+        //std::cout << "La actuellement je suis entrain de lire le bit : " << direction << std::endl;
         count++;
-        if(count == 8){
+        if(count >= 8){
+            //puts("j'ai hissé le calamar 1");
             count = 0;
             count_bucket++;
         }
         current = parcourirNoeud(current, direction);
 
         if(current->valeur == "#"){
+            //std::cout << "Je suis tombé sur # donc nouveau caractère" << std::endl;
             char buf = 0;
             for(int i = 0; i < 8; i++){
                 if(count >= 8){
+                    //puts("j'ai hissé le calamar 2");
                     count = 0;
                     count_bucket++;
                     if(count_bucket >= octets.size()) break;
@@ -128,14 +137,15 @@ int decompresse_huffman(char **argv){
                 count++;
             }
             //std::cout << "ajout du nouveau caractère : " << buf << std::endl;
-            printTree(arbre->racine, 0);
+            //printTree(arbre->racine, 0);
             texte.put(buf);
             arbre = modification(arbre, std::string(1, buf));
             current = arbre->racine;
         }
         else if(current->valeur != ""){
+            //std::cout << "J'ai trouvé un caractère, c'est : " << current->valeur << ", mais moi je le lis comme : " << current->valeur[0] << std::endl;
             //std::cout << "je suis arrivé sur ce cas là avec la valeur : " << current->valeur << std::endl;
-            printTree(arbre->racine, 0);
+            //printTree(arbre->racine, 0);
             char decoded_char = current->valeur[0];
             texte.put(decoded_char);
             arbre = modification(arbre, std::string(1, decoded_char));
@@ -162,7 +172,7 @@ int compresse_huffman(char **argv){
     }
     string arbrename = "arbre_" + basename + ".pdf";
     
-    ifstream texte(filename);
+    ifstream texte(filename, ios::binary);
     ofstream texte_compresse(outname, ios::binary);
 
     if(!texte.is_open() || !texte_compresse.is_open()){
