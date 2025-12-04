@@ -83,6 +83,8 @@ Noeud *parcourirNoeud(Noeud *source, int direction){
 }
 
 int decompresse_huffman(char **argv){
+    auto debut =std::chrono::high_resolution_clock::now();
+
     string filename = argv[2];
     string outname = argv[3];
 
@@ -100,6 +102,9 @@ int decompresse_huffman(char **argv){
         octets.emplace_back(c);
     }
 
+    int nbOctetsIn = octets.size();
+    int nbOctetsOut = 0;
+
     // --- Début du BOM check ---
     if (octets.size() >= 3 &&
         octets[0] == 0xEF &&
@@ -108,7 +113,9 @@ int decompresse_huffman(char **argv){
     {
         // Retirer les 3 premiers octets (BOM)
         octets.erase(octets.begin(), octets.begin() + 3);
+        nbOctetsOut = 3;
     }
+
     // --- Fin du BOM check ---
 
 
@@ -156,6 +163,7 @@ int decompresse_huffman(char **argv){
             //std::cout << "ajout du nouveau caractère : " << buf << std::endl;
             //printTree(arbre->racine, 0);
             texte.put(buf);
+            nbOctetsOut++;
             arbre = modification(arbre, std::string(1, buf));
             current = arbre->racine;
         }
@@ -165,9 +173,27 @@ int decompresse_huffman(char **argv){
             //printTree(arbre->racine, 0);
             char decoded_char = current->valeur[0];
             texte.put(decoded_char);
+            nbOctetsOut++;
             arbre = modification(arbre, std::string(1, decoded_char));
             current = arbre->racine;
         }
+    }
+
+    double t = static_cast<double>(nbOctetsOut) / nbOctetsIn;
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "%.5f", t);
+
+    auto fin = std::chrono::high_resolution_clock::now();
+
+    auto time = std::chrono::duration_cast<std::chrono::microseconds>(fin - debut).count();
+
+    std::string decompression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetsIn) + "; " + std::to_string(nbOctetsOut) + "; " + buffer + "; " + std::to_string(time) + "ms"; 
+
+    std::ofstream fic("decompression.txt", std::ios::app);
+    if (!fic) {
+        std::cerr << "Impossible d'ouvrir decompression.txt\n";
+    } else {
+        fic << decompression_texte << "\n";
     }
 
     delete arbre;
@@ -201,6 +227,9 @@ int compresse_huffman(char **argv){
         return 1;
     }
 
+    int nbOctetsIn = 0;
+    int nbOctetsOut = 0;
+
     unsigned char bom[3];
     texte.read((char*)bom, 3);
     bool hasBOM = (bom[0] == 0xEF && bom[1] == 0xBB && bom[2] == 0xBF);
@@ -210,6 +239,8 @@ int compresse_huffman(char **argv){
         texte_compresse.put(0xEF);
         texte_compresse.put(0xBB);
         texte_compresse.put(0xBF);
+        nbOctetsOut = 3;
+        nbOctetsIn = 3;
     } else {
         // Pas de BOM → revenir au début
         texte.seekg(0);
@@ -220,14 +251,12 @@ int compresse_huffman(char **argv){
     char c;
 
     uint8_t octet = 0;
-    int nbOctetIn = 0;
-    int nbOctetOut = 0;
     int count = 0;
     while(texte.get(c)){
         std::string s = std::string(1, c);
-        nbOctetOut += compress_char(arbre, c, octet, count, texte_compresse);
+        nbOctetsOut += compress_char(arbre, c, octet, count, texte_compresse);
         arbre = modification(arbre, s);
-        nbOctetIn++;
+        nbOctetsIn++;
         //printTree(arbre->racine, 0);
         //std::cout << "Ajout de " << c << std::endl;
     }
@@ -235,11 +264,13 @@ int compresse_huffman(char **argv){
     if(count != 0){
         texte_compresse.put(octet); 
         texte_compresse.put((uint8_t)count);
+        nbOctetsOut += 2;
     } else {
         texte_compresse.put((uint8_t)8);
+        nbOctetsOut++;
     }
 
-    double t = static_cast<double>(nbOctetOut) / nbOctetIn;
+    double t = static_cast<double>(nbOctetsOut) / nbOctetsIn;
     char buffer[64];
     snprintf(buffer, sizeof(buffer), "%.5f", t);
 
@@ -252,7 +283,7 @@ int compresse_huffman(char **argv){
 
     auto time = std::chrono::duration_cast<std::chrono::microseconds>(fin - debut).count();
 
-    std::string compression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetIn) + "; " + std::to_string(nbOctetOut) + "; " + buffer + "; " + std::to_string(time) + "ms"; 
+    std::string compression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetsIn) + "; " + std::to_string(nbOctetsOut) + "; " + buffer + "; " + std::to_string(time) + "ms"; 
 
     std::ofstream fic("compression.txt", std::ios::app);
     if (!fic) {

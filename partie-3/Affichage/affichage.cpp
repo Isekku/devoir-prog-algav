@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <cctype> 
 
 using namespace std;
 
@@ -125,15 +126,19 @@ void ecrireDot(Noeud *n, std::ofstream &out) {
     if (!n) return;
 
     if ((n->valeur).empty()) {
-        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.0, height=1.0, style=filled, fontsize=20, fillcolor=\"#fff0f3\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
+        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#fff0f3\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << n->poids << "\"];\n"; 
     }
     else if (n->valeur == "special") {
-        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.0, height=1.0, style=filled, fontsize=20, fillcolor=\"#cdeefd\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
+        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#cdeefd\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << n->valeur << "\"];\n";  
     }
+    else if (!isprint(static_cast<char>(n->valeur[0]))) {
+        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#ffdbe0\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
+            << "�" << ", " << n->poids << "\"];\n";  
+    }
     else {
-        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.0, height=1.0, style=filled, fontsize=20, fillcolor=\"#ffdbe0\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
+        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#ffdbe0\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << n->valeur << ", " << n->poids << "\"];\n";
     }
     // enfant gauche
