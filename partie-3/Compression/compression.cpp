@@ -16,7 +16,7 @@ int compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count
     std::string keyTable = std::string(1, character);
     if(arbre->caracteres.find(keyTable) == arbre->caracteres.end()){
         isNew = true;
-        keyTable = "#"; // on utilise le NYT
+        keyTable = "special"; // on utilise le NYT
     }
 
     //std::cout << "Je suis dans le cas de : " << character << std::endl;
@@ -26,7 +26,7 @@ int compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count
 
     // On construit le code binaire depuis la feuille vers la racine
     std::vector<int> bits;
-    if(courant->parent == nullptr && courant->valeur == "#") bits.push_back(0);
+    if(courant->parent == nullptr && courant->valeur == "special") bits.push_back(0);
     while(courant->parent != nullptr){
         if(courant->parent->enfant_droit == courant){
             //std::cout << "j'ai push le bit 1" << std::endl;
@@ -75,7 +75,7 @@ int compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count
 }
 
 Noeud *parcourirNoeud(Noeud *source, int direction){
-    if(source->valeur == "#" && source->parent == nullptr){
+    if(source->valeur == "special" && source->parent == nullptr){
         return source;
     }
     if(direction == 0) return source->enfant_gauche;
@@ -99,6 +99,18 @@ int decompresse_huffman(char **argv){
     while(texte_compresse.get(c)){
         octets.emplace_back(c);
     }
+
+    // --- Début du BOM check ---
+    if (octets.size() >= 3 &&
+        octets[0] == 0xEF &&
+        octets[1] == 0xBB &&
+        octets[2] == 0xBF) 
+    {
+        // Retirer les 3 premiers octets (BOM)
+        octets.erase(octets.begin(), octets.begin() + 3);
+    }
+    // --- Fin du BOM check ---
+
 
     Arbre *arbre = arbreVide();
 
@@ -125,7 +137,7 @@ int decompresse_huffman(char **argv){
         }
         current = parcourirNoeud(current, direction);
 
-        if(current->valeur == "#"){
+        if(current->valeur == "special"){
             //std::cout << "Je suis tombé sur # donc nouveau caractère" << std::endl;
             char buf = 0;
             for(int i = 0; i < 8; i++){
@@ -187,6 +199,20 @@ int compresse_huffman(char **argv){
         if(!texte_compresse.is_open()) cout << "Le fichier compressé ne veut pas s'être créer" << endl;
         cout << "Erreur à l'ouveture des fichiers\n";
         return 1;
+    }
+
+    unsigned char bom[3];
+    texte.read((char*)bom, 3);
+    bool hasBOM = (bom[0] == 0xEF && bom[1] == 0xBB && bom[2] == 0xBF);
+
+    if (hasBOM) {
+        // Écrire le BOM directement dans le fichier compressé
+        texte_compresse.put(0xEF);
+        texte_compresse.put(0xBB);
+        texte_compresse.put(0xBF);
+    } else {
+        // Pas de BOM → revenir au début
+        texte.seekg(0);
     }
 
     Arbre *arbre = arbreVide();

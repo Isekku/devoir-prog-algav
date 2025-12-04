@@ -24,10 +24,10 @@ Noeud *noeud(const std::string &val, int pds, Noeud *parent, Noeud *g, Noeud *d,
 /* Crée un arbre contenant uniquement la feuille "#" à la racine */
 Arbre *arbreVide() {
     Arbre *a = new Arbre;
-    a->racine = noeud("#", 0, nullptr, nullptr, nullptr, nullptr, nullptr);
+    a->racine = noeud("special", 0, nullptr, nullptr, nullptr, nullptr, nullptr);
     a->special = a->racine;
     a->caracteres.clear();
-    a->caracteres["#"] = a->special;
+    a->caracteres["special"] = a->special;
     return a;
 }
 

@@ -128,7 +128,7 @@ void ecrireDot(Noeud *n, std::ofstream &out) {
         out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.0, height=1.0, style=filled, fontsize=20, fillcolor=\"#fff0f3\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << n->poids << "\"];\n"; 
     }
-    else if (n->valeur == "#") {
+    else if (n->valeur == "special") {
         out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.0, height=1.0, style=filled, fontsize=20, fillcolor=\"#cdeefd\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << n->valeur << "\"];\n";  
     }
