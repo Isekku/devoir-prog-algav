@@ -10,7 +10,8 @@
 
 using namespace std;
 
-void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count, std::ofstream &output) {
+int compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count, std::ofstream &output) {
+    int nbOctetOut = 0;
     bool isNew = false;
     std::string keyTable = std::string(1, character);
     if(arbre->caracteres.find(keyTable) == arbre->caracteres.end()){
@@ -43,9 +44,11 @@ void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &coun
         //std::cout << "ok maintenant je push lui : " << bits[i] << std::endl;
         octet |= (bits[i] << (7 - count));
         count++;
+        
         if(count == 8){
             //std::bitset<8> b(octet);
             //std::cout << "cas 1 : Binaire : " << b << std::endl;
+            nbOctetOut++;
             output.put(octet);
             octet = 0;
             count = 0;
@@ -64,9 +67,11 @@ void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &coun
                 //std::cout << "cas 2 : Binaire : " << b << std::endl;
                 octet = 0;
                 count = 0;
+                nbOctetOut++;
             }
         }
     }
+    return nbOctetOut;
 }
 
 Noeud *parcourirNoeud(Noeud *source, int direction){
@@ -159,6 +164,8 @@ int decompresse_huffman(char **argv){
 }
 
 int compresse_huffman(char **argv){
+    auto debut = std::chrono::high_resolution_clock::now();
+
     string filename = argv[2];
     string outname = argv[3];
 
@@ -187,11 +194,14 @@ int compresse_huffman(char **argv){
     char c;
 
     uint8_t octet = 0;
+    int nbOctetIn = 0;
+    int nbOctetOut = 0;
     int count = 0;
     while(texte.get(c)){
         std::string s = std::string(1, c);
-        compress_char(arbre, c, octet, count, texte_compresse);
+        nbOctetOut += compress_char(arbre, c, octet, count, texte_compresse);
         arbre = modification(arbre, s);
+        nbOctetIn++;
         //printTree(arbre->racine, 0);
         //std::cout << "Ajout de " << c << std::endl;
     }
@@ -203,11 +213,27 @@ int compresse_huffman(char **argv){
         texte_compresse.put((uint8_t)8);
     }
 
+    double t = static_cast<double>(nbOctetOut) / nbOctetIn;
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "%.5f", t);
 
     //printTree(arbre->racine, 0);
     afficherArbrePDF(*arbre, arbrename);
 
     printCodesArbre(*arbre);
+
+    auto fin = std::chrono::high_resolution_clock::now();
+
+    auto time = std::chrono::duration_cast<std::chrono::microseconds>(fin - debut).count();
+
+    std::string compression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetIn) + "; " + std::to_string(nbOctetOut) + "; " + buffer + "; " + std::to_string(time) + "ms"; 
+
+    std::ofstream fic("compression.txt", std::ios::app);
+    if (!fic) {
+        std::cerr << "Impossible d'ouvrir compression.txt\n";
+    } else {
+        fic << compression_texte << "\n";
+    }
 
     delete arbre;
 

@@ -46,7 +46,6 @@ void echange(Noeud *Q_m, Noeud *Q_b);
 /* Compression */
 Arbre *modification(Arbre *arbre, const std::string &symbole); 
 Arbre *traitement(Arbre *arbre, Noeud *noeud);      
-void compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count, std::ofstream &output);
 Noeud *parcourirNoeud(Noeud *source, int direction); 
 
 #endif 
