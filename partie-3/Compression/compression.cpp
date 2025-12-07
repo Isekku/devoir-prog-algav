@@ -7,13 +7,14 @@
 #include <string>
 #include <vector>
 #include <cstdint>
+#include <bitset>
 
 using namespace std;
 
-int compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count, std::ofstream &output) {
+int compress_char(Arbre *arbre, std::string character, uint8_t &octet, int &count, std::ofstream &output) {
     int nbOctetOut = 0;
     bool isNew = false;
-    std::string keyTable = std::string(1, character);
+    std::string keyTable = character;
     if(arbre->caracteres.find(keyTable) == arbre->caracteres.end()){
         isNew = true;
         keyTable = "special"; // on utilise le NYT
@@ -57,17 +58,19 @@ int compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count
 
     // Si caractère nouveau, écrire les 8 bits ASCII
     if(isNew){
-        for(int i = 7; i >= 0; i--){
-            int b = (character >> i) & 1;
-            //std::cout << "Je suis entrain de mettre le bit courant : " << b << std::endl;
-            octet |= (b << (7 - count));
-            count++;
-            if(count == 8){
-                output.put(octet);
-                //std::cout << "cas 2 : Binaire : " << b << std::endl;
-                octet = 0;
-                count = 0;
-                nbOctetOut++;
+        for(size_t i = 0; i < character.size(); i++){
+            for(int j = 7; j >= 0; j--){
+                int b = (character[i] >> j) & 1;
+                //std::cout << "Je suis entrain de mettre le bit courant : " << b << std::endl;
+                octet |= (b << (7 - count));
+                count++;
+                if(count == 8){
+                    output.put(octet);
+                    //std::cout << "cas 2 : Binaire : " << b << std::endl;
+                    octet = 0;
+                    count = 0;
+                    nbOctetOut++;
+                }
             }
         }
     }
@@ -81,6 +84,16 @@ Noeud *parcourirNoeud(Noeud *source, int direction){
     if(direction == 0) return source->enfant_gauche;
     return source->enfant_droit;
 }
+
+
+static int utf8Size(unsigned char b) {
+    if ((b & 0x80) == 0x00) return 1;
+    if ((b & 0xE0) == 0xC0) return 2;
+    if ((b & 0xF0) == 0xE0) return 3;
+    if ((b & 0xF8) == 0xF0) return 4;
+    return -1;
+}
+
 
 int decompresse_huffman(char **argv){
     auto debut =std::chrono::high_resolution_clock::now();
@@ -105,30 +118,15 @@ int decompresse_huffman(char **argv){
     int nbOctetsIn = octets.size();
     int nbOctetsOut = 0;
 
-    // --- Début du BOM check ---
-    if (octets.size() >= 3 &&
-        octets[0] == 0xEF &&
-        octets[1] == 0xBB &&
-        octets[2] == 0xBF) 
-    {
-        // Retirer les 3 premiers octets (BOM)
-        octets.erase(octets.begin(), octets.begin() + 3);
-        nbOctetsOut = 3;
-    }
-
-    // --- Fin du BOM check ---
-
-
     Arbre *arbre = arbreVide();
 
     size_t count_bucket = 0;
     int count = 0;
     Noeud *current = arbre->racine;
-    //int i = 0;
     while(count_bucket < octets.size()){
         //std::cout << "Etape " << i++ << ": " << "count bucket : " << count_bucket << ", count_octet : " << count << std::endl;
         if(count >= 8){
-            //puts("j'ai hissé le calamar 0");
+            puts("j'ai hissé le calamar 0");
             count = 0;
             count_bucket++;
         }
@@ -148,37 +146,52 @@ int decompresse_huffman(char **argv){
         }
         current = parcourirNoeud(current, direction);
 
-        if(current->valeur == "special"){
-            //std::cout << "Je suis tombé sur # donc nouveau caractère" << std::endl;
-            char buf = 0;
+        if(current->valeur == "special") {
+            std::string s;
+            unsigned char first = 0;
+
+            // Lire le premier octet
             for(int i = 0; i < 8; i++){
-                if(count >= 8){
-                    //puts("j'ai hissé le calamar 2");
-                    count = 0;
-                    count_bucket++;
-                    if(count_bucket >= octets.size()) break;
-                }
-
                 int bit = (octets[count_bucket] >> (7 - count)) & 1;
-                buf |= (bit << (7 - i));
-
+                first |= (bit << (7 - i));
                 count++;
+                if(count >= 8){ count = 0; count_bucket++; }
             }
-            //std::cout << "ajout du nouveau caractère : " << buf << std::endl;
-            //printTree(arbre->racine, 0);
-            texte.put(buf);
-            nbOctetsOut++;
-            arbre = modification(arbre, std::string(1, buf));
+
+            s.push_back(first);
+            int remaining = utf8Size(first) - 1;
+
+            // Lire les octets restants du caractère UTF-8
+            for(int r = 0; r < remaining; r++){
+                unsigned char next = 0;
+                for(int i = 0; i < 8; i++){
+                    int bit = (octets[count_bucket] >> (7 - count)) & 1;
+                    next |= (bit << (7 - i));
+                    count++;
+                    if(count >= 8){ count = 0; count_bucket++; }
+                }
+                s.push_back(next);
+            }
+
+            // Maintenant s contient tout le caractère UTF-8
+            texte.write(s.data(), s.size());
+            nbOctetsOut += s.size();
+            arbre = modification(arbre, s);
             current = arbre->racine;
         }
+
         else if(current->valeur != ""){
             //std::cout << "J'ai trouvé un caractère, c'est : " << current->valeur << ", mais moi je le lis comme : " << current->valeur[0] << std::endl;
             //std::cout << "je suis arrivé sur ce cas là avec la valeur : " << current->valeur << std::endl;
             //printTree(arbre->racine, 0);
-            char decoded_char = current->valeur[0];
-            texte.put(decoded_char);
-            nbOctetsOut++;
-            arbre = modification(arbre, std::string(1, decoded_char));
+            std::string s = "";
+            for(size_t i = 0; i < current->valeur.size(); i++){
+                char decoded_char = current->valeur[i];
+                texte.put(decoded_char);
+                nbOctetsOut++;
+                s.push_back(decoded_char);
+            }
+            arbre = modification(arbre, s);
             current = arbre->racine;
         }
     }
@@ -234,35 +247,29 @@ int compresse_huffman(char **argv){
     int nbOctetsIn = 0;
     int nbOctetsOut = 0;
 
-    unsigned char bom[3];
-    texte.read((char*)bom, 3);
-    bool hasBOM = (bom[0] == 0xEF && bom[1] == 0xBB && bom[2] == 0xBF);
-
-    if (hasBOM) {
-        // Écrire le BOM directement dans le fichier compressé
-        texte_compresse.put(0xEF);
-        texte_compresse.put(0xBB);
-        texte_compresse.put(0xBF);
-        nbOctetsOut = 3;
-        nbOctetsIn = 3;
-    } else {
-        // Pas de BOM → revenir au début
-        texte.seekg(0);
-    }
-
     Arbre *arbre = arbreVide();
 
     char c;
 
     uint8_t octet = 0;
     int count = 0;
+
+    std::string s;
     while(texte.get(c)){
-        std::string s = std::string(1, c);
-        nbOctetsOut += compress_char(arbre, c, octet, count, texte_compresse);
-        arbre = modification(arbre, s);
         nbOctetsIn++;
-        //printTree(arbre->racine, 0);
-        //std::cout << "Ajout de " << c << std::endl;
+
+        std::string s;
+        s.push_back(c);
+        size_t nBytes = utf8Size(c);
+
+        for(size_t i = 1; i < nBytes; i++){
+            if(!texte.get(c)) break; // fin fichier
+            s.push_back(c);
+            nbOctetsIn++;
+        }
+
+        nbOctetsOut += compress_char(arbre, s, octet, count, texte_compresse);
+        arbre = modification(arbre, s);
     }
 
     if(count != 0){

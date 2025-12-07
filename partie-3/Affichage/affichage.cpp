@@ -133,10 +133,12 @@ void ecrireDot(Noeud *n, std::ofstream &out) {
         out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#cdeefd\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << n->valeur << "\"];\n";  
     }
+    /*
     else if (!isprint(static_cast<char>(n->valeur[0]))) {
         out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#ffdbe0\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << "�" << ", " << n->poids << "\"];\n";  
     }
+    */
     else {
         out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#ffdbe0\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << n->valeur << ", " << n->poids << "\"];\n";
