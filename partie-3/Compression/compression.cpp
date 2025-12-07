@@ -17,24 +17,19 @@ int compress_char(Arbre *arbre, std::string character, uint8_t &octet, int &coun
     std::string keyTable = character;
     if(arbre->caracteres.find(keyTable) == arbre->caracteres.end()){
         isNew = true;
-        keyTable = "special"; // on utilise le NYT
+        keyTable = "special";
     }
-
-    //std::cout << "Je suis dans le cas de : " << character << std::endl;
 
     // On récupère le noeud courant
     Noeud *courant = arbre->caracteres[keyTable];
 
     // On construit le code binaire depuis la feuille vers la racine
     std::vector<int> bits;
-    //if(courant->parent == nullptr && courant->valeur == "special") bits.push_back(0);
     while(courant->parent != nullptr){
         if(courant->parent->enfant_droit == courant){
-            //std::cout << "j'ai push le bit 1" << std::endl;
             bits.push_back(1);
         }
         else{
-            //std::cout << "j'ai push le bit 0" << std::endl;
             bits.push_back(0);
         }
         courant = courant->parent;
@@ -42,13 +37,10 @@ int compress_char(Arbre *arbre, std::string character, uint8_t &octet, int &coun
 
     // On écrit les bits de la racine vers la feuille
     for(int i = bits.size()-1; i >= 0; i--){
-        //std::cout << "ok maintenant je push lui : " << bits[i] << std::endl;
         octet |= (bits[i] << (7 - count));
         count++;
         
         if(count == 8){
-            //std::bitset<8> b(octet);
-            //std::cout << "cas 1 : Binaire : " << b << std::endl;
             nbOctetOut++;
             output.put(octet);
             octet = 0;
@@ -56,17 +48,15 @@ int compress_char(Arbre *arbre, std::string character, uint8_t &octet, int &coun
         }
     }
 
-    // Si caractère nouveau, écrire les 8 bits ASCII
+    // Si caractère nouveau, écrire son encodage Unicode (1, 2, 3 ou 4 octets max possible donc .size() <= 4)
     if(isNew){
         for(size_t i = 0; i < character.size(); i++){
             for(int j = 7; j >= 0; j--){
                 int b = (character[i] >> j) & 1;
-                //std::cout << "Je suis entrain de mettre le bit courant : " << b << std::endl;
                 octet |= (b << (7 - count));
                 count++;
                 if(count == 8){
                     output.put(octet);
-                    //std::cout << "cas 2 : Binaire : " << b << std::endl;
                     octet = 0;
                     count = 0;
                     nbOctetOut++;
@@ -109,9 +99,10 @@ int decompresse_huffman(char **argv){
         return 1;
     } 
 
-    char c;
+    //Ici, on va stocker tous les octets du fichier dans un vecteur
+    unsigned char c;
     std::vector<uint8_t> octets;
-    while(texte_compresse.get(c)){
+    while(texte_compresse.get(reinterpret_cast<char&>(c))){
         octets.emplace_back(c);
     }
 
@@ -123,16 +114,15 @@ int decompresse_huffman(char **argv){
     size_t count_bucket = 0;
     int count = 0;
     Noeud *current = arbre->racine;
-    // Récupérer le nombre de bits valides dans le dernier octet
+
+    // Récupère le nombre de bits valides dans le dernier octet
     uint8_t last_valid_bits = octets.back();
-    octets.pop_back(); // retirer le compteur pour ne pas le lire comme un octet Huffman
+    octets.pop_back(); // On le retire de la liste
 
     while(count_bucket < octets.size()){
         // Déterminer combien de bits à lire dans l'octet courant
         int bits_in_current_octet = 8;
-        if(count_bucket == octets.size() - 1) {
-            bits_in_current_octet = last_valid_bits; // dernier octet, ne lire que les bits valides
-        }
+        if(count_bucket == octets.size() - 1) bits_in_current_octet = last_valid_bits; // Dans le cas du dernier octets, on lit que les last_valid_bits bits.
 
         if(count >= bits_in_current_octet){
             count = 0;
@@ -143,6 +133,7 @@ int decompresse_huffman(char **argv){
         int direction = (octets[count_bucket] >> (7 - count)) & 1;
         count++;
 
+        //Dans le cas où on lit le tout premier octets, on veut que la direction soit 0 pour qu'il tombe sur le caractère spécial
         if(count_bucket == 0 && count == 1){
             direction = 0;
             count = 0;
@@ -185,7 +176,7 @@ int decompresse_huffman(char **argv){
                 s.push_back(next);
             }
 
-            // Maintenant s contient tout le caractère UTF-8
+            // Maintenant s contient tout le caractère UTF-8. On utilise write parce que sinon ça fait un décodage bizarre dans le texte décompressé.
             texte.write(s.data(), s.size());
             nbOctetsOut += s.size();
             arbre = modification(arbre, s);
@@ -205,7 +196,7 @@ int decompresse_huffman(char **argv){
         }
     }
 
-
+    //Ça c'est pour les statistiques
     double t = static_cast<double>(nbOctetsOut) / nbOctetsIn;
     char buffer[64];
     snprintf(buffer, sizeof(buffer), "%.5f", t);
@@ -234,8 +225,8 @@ int compresse_huffman(char **argv){
     string filename = argv[2];
     string outname = argv[3];
 
+    //Pour le fichier représentant l'arbre en PDF
     size_t pos = filename.find_last_of(".");
-
     string basename;
     if (pos != string::npos) {
         basename = filename.substr(0, pos);
@@ -259,13 +250,11 @@ int compresse_huffman(char **argv){
 
     Arbre *arbre = arbreVide();
 
-    char c;
-
     uint8_t octet = 0;
     int count = 0;
 
-    std::string s;
-    while(texte.get(c)){
+    unsigned char c;
+    while(texte.get(reinterpret_cast<char&>(c))){
         nbOctetsIn++;
 
         std::string s;
@@ -273,7 +262,7 @@ int compresse_huffman(char **argv){
         size_t nBytes = utf8Size(c);
 
         for(size_t i = 1; i < nBytes; i++){
-            if(!texte.get(c)) break; // fin fichier
+            if(!texte.get(reinterpret_cast<char&>(c)))break; // fin fichier
             s.push_back(c);
             nbOctetsIn++;
         }
@@ -282,6 +271,7 @@ int compresse_huffman(char **argv){
         arbre = modification(arbre, s);
     }
 
+    //Ça c'est pour nous indiquer la taille du 'vrai' dernier octet (ici la taille va représenter le dernier octet de notre fichier compressé)
     if(count != 0){
         texte_compresse.put(octet);
         texte_compresse.put(static_cast<uint8_t>(count));

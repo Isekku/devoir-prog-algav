@@ -61,7 +61,6 @@ void remplaceSpecial(Noeud *spec, const std::string &sym, Arbre *a) {
 Noeud *finBloc(Noeud *q) {
     assert(q != nullptr);
     int poids = q->poids;
-    //std::cout << "Q poids : " << poids << std::endl;
     Noeud *temp = q;
     while(q != nullptr && q->poids == poids && temp->suiv_gdbh != nullptr && temp->suiv_gdbh->poids == poids) temp = temp->suiv_gdbh;
     return temp;
@@ -85,10 +84,7 @@ Noeud *trouverM(Noeud *Q) {
     if (Q == nullptr) return nullptr;
     if (Q->suiv_gdbh == nullptr) return Q;
     else if (Q->poids >= (Q->suiv_gdbh)->poids) return Q;
-    else{
-        //std::cout << "Il échange mal ? : " << Q << std::endl;
-        return trouverM(Q->parent);
-    }
+    else return trouverM(Q->parent);
 }
 
 /* Incrémente le poids de tous les noeuds 
@@ -97,20 +93,16 @@ void incrementerQaQM(Noeud *Q, Noeud *Q_m) {
     Noeud *n = Q;
     while (n != nullptr && n != Q_m) {
         n->poids++;
-        //std::cout << "INC : " << n->valeur << ", " << n->poids << std::endl;
         n = n->parent;
     }
     if (n == Q_m) n->poids++;
-    //std::cout << "INC : " << n->valeur << ", " << n->poids << std::endl;
 }
 
 void echange(Noeud *Q_m, Noeud *Q_b) {
     if (Q_m == Q_b) exit(1);
-    //std::cout << "Q_m : " << toString(Q_m) << std::endl;
-    //std::cout << "Q_b : " << toString(Q_b) << std::endl;
+
     // Cas où Q_m et Q_b sont frères
     if (Q_m->parent == Q_b->parent) {
-        //puts("MEME PARENTS\n");
         // Changements pour le père
         Noeud *pere = Q_m->parent;
         pere->enfant_gauche = Q_b;
@@ -137,7 +129,6 @@ void echange(Noeud *Q_m, Noeud *Q_b) {
     else {
         // Cas où ils se suivent dans l'ordre GDBH
         if (Q_m->suiv_gdbh == Q_b) {
-            //puts("PARENTS != MAIS LIEN\n");
             (Q_m->parent)->enfant_droit = Q_b;
             (Q_b->parent)->enfant_gauche = Q_m;
 
@@ -158,7 +149,6 @@ void echange(Noeud *Q_m, Noeud *Q_b) {
 
         // Cas où ils n'ont aucun lien 
         else {
-            //puts("RIEN EN COMMUN\n");
             Noeud *pere_m = Q_m->parent;
             if (pere_m->enfant_gauche == Q_m) pere_m->enfant_gauche = Q_b;
             else pere_m->enfant_droit = Q_b;
@@ -185,30 +175,26 @@ void echange(Noeud *Q_m, Noeud *Q_b) {
 
 /* Compression */
 
-// TODO: fonction modification
+/*
+
+*/
 Arbre *modification(Arbre *arbre, const std::string &symbole) {
     Noeud *q = nullptr;
-    //afficherArbre(*arbre);
     if(arbre->racine == arbre->special){
-        //std::cout << "L'arbre est vide : " << symbole << std::endl;
         remplaceSpecial(arbre->special, symbole, arbre);
         arbre->racine = arbre->special->parent;
         return arbre;
     }
 
     else if(arbre->caracteres.find(symbole) == arbre->caracteres.end()){
-        //std::cout << "L'arbre ne contient pas le caractère : " << symbole << std::endl;
         q = arbre->special->parent;
         remplaceSpecial(arbre->special, symbole, arbre);
     }
 
     else{
-        //std::cout << "L'arbre contient déjà le caractère : " << symbole << std::endl;
         q = arbre->caracteres[symbole];
         if((q->parent->enfant_droit == arbre->special || q->parent->enfant_gauche == arbre->special) && (q->parent == finBloc(q))){
-            //puts("En plus je suis l'enfant et je suis fin bloc ! j'suis pas un boss ?");
             q->poids++;
-            //std::cout << "nouveau poids Q : " << q->poids << std::endl; 
             q = q->parent;
         }
     }
@@ -216,34 +202,21 @@ Arbre *modification(Arbre *arbre, const std::string &symbole) {
     return traitement(arbre, q);
 }
 
-// TODO: fonction traitement
+/*
+
+*/
 Arbre *traitement(Arbre *arbre, Noeud *noeud) {
-    //puts("est-ce que je passe par là");
-    //std::cout << "Q poids : " << noeud->poids << std::endl;
     if(gammaIncrementable(noeud)){
-        //std::cout << "Le gamma est incrémentable !!!!" << std::endl;
-        //std::cout << "poids de Q (" << noeud->valeur << ") : " << noeud->poids << std::endl;
         incrementerQaQM(noeud, arbre->racine);
-        //puts("j'ai bien incrémenté :)))))))))");
-        //std::cout << "poids de Q (" << noeud->valeur << ") : " << noeud->poids << std::endl;
-        //afficherArbre(*arbre);
-        //printTree(arbre->racine);
         return arbre;
     }
     else{
-        //std::cout << "j'suis pas incrémentable :(" << std::endl;
-        //std::cout << "Q : " << toString(noeud) << std::endl;
         Noeud *m = trouverM(noeud);
-        //std::cout << "M trouvé : " << toString(m) << std::endl;
         Noeud *b = finBloc(m);
-        //std::cout << "B trouvé : " << toString(b) << std::endl;
+
         incrementerQaQM(noeud, m);
-        //puts("j'ai bien incrémenté :DDDDDDDD");
         echange(m, b);
-        //puts("j'me suis échangé x)");
-        //printTree(arbre->racine);
-        //afficherArbre(*arbre);
-        //std::cout << "Appel récursif de traitement sur : " << toString(m->parent) << std::endl;
+
         return traitement(arbre, m->parent);
     }
 }
