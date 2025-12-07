@@ -1,5 +1,6 @@
 # Ignore fichiers texte, binaires, JSON, PDF (dans tout le projet)
 **/*.txt
+**/*.huff
 **/*.bin
 **/*.json
 **/*.pdf
