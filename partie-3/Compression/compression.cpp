@@ -123,27 +123,31 @@ int decompresse_huffman(char **argv){
     size_t count_bucket = 0;
     int count = 0;
     Noeud *current = arbre->racine;
+    // Récupérer le nombre de bits valides dans le dernier octet
+    uint8_t last_valid_bits = octets.back();
+    octets.pop_back(); // retirer le compteur pour ne pas le lire comme un octet Huffman
+
     while(count_bucket < octets.size()){
-        //std::cout << "Etape " << i++ << ": " << "count bucket : " << count_bucket << ", count_octet : " << count << std::endl;
-        if(count >= 8){
-            puts("j'ai hissé le calamar 0");
+        // Déterminer combien de bits à lire dans l'octet courant
+        int bits_in_current_octet = 8;
+        if(count_bucket == octets.size() - 1) {
+            bits_in_current_octet = last_valid_bits; // dernier octet, ne lire que les bits valides
+        }
+
+        if(count >= bits_in_current_octet){
             count = 0;
             count_bucket++;
+            continue;
         }
-        if(count_bucket == octets.size()-2 && count >= octets[octets.size()-1]) break;
 
         int direction = (octets[count_bucket] >> (7 - count)) & 1;
-        //std::cout << "La actuellement je suis entrain de lire le bit : " << direction << std::endl;
         count++;
+
         if(count_bucket == 0 && count == 1){
             direction = 0;
             count = 0;
         }
-        if(count >= 8){
-            //puts("j'ai hissé le calamar 1");
-            count = 0;
-            count_bucket++;
-        }
+
         current = parcourirNoeud(current, direction);
 
         if(current->valeur == "special") {
@@ -152,10 +156,14 @@ int decompresse_huffman(char **argv){
 
             // Lire le premier octet
             for(int i = 0; i < 8; i++){
+                if(count >= bits_in_current_octet){
+                    count = 0;
+                    count_bucket++;
+                    bits_in_current_octet = (count_bucket == octets.size() - 1) ? last_valid_bits : 8;
+                }
                 int bit = (octets[count_bucket] >> (7 - count)) & 1;
                 first |= (bit << (7 - i));
                 count++;
-                if(count >= 8){ count = 0; count_bucket++; }
             }
 
             s.push_back(first);
@@ -165,10 +173,14 @@ int decompresse_huffman(char **argv){
             for(int r = 0; r < remaining; r++){
                 unsigned char next = 0;
                 for(int i = 0; i < 8; i++){
+                    if(count >= bits_in_current_octet){
+                        count = 0;
+                        count_bucket++;
+                        bits_in_current_octet = (count_bucket == octets.size() - 1) ? last_valid_bits : 8;
+                    }
                     int bit = (octets[count_bucket] >> (7 - count)) & 1;
                     next |= (bit << (7 - i));
                     count++;
-                    if(count >= 8){ count = 0; count_bucket++; }
                 }
                 s.push_back(next);
             }
@@ -181,9 +193,6 @@ int decompresse_huffman(char **argv){
         }
 
         else if(current->valeur != ""){
-            //std::cout << "J'ai trouvé un caractère, c'est : " << current->valeur << ", mais moi je le lis comme : " << current->valeur[0] << std::endl;
-            //std::cout << "je suis arrivé sur ce cas là avec la valeur : " << current->valeur << std::endl;
-            //printTree(arbre->racine, 0);
             std::string s = "";
             for(size_t i = 0; i < current->valeur.size(); i++){
                 char decoded_char = current->valeur[i];
@@ -195,6 +204,7 @@ int decompresse_huffman(char **argv){
             current = arbre->racine;
         }
     }
+
 
     double t = static_cast<double>(nbOctetsOut) / nbOctetsIn;
     char buffer[64];
@@ -273,8 +283,8 @@ int compresse_huffman(char **argv){
     }
 
     if(count != 0){
-        texte_compresse.put(octet); 
-        texte_compresse.put((uint8_t)count);
+        texte_compresse.put(octet);
+        texte_compresse.put(static_cast<uint8_t>(count));
         nbOctetsOut += 2;
     } else {
         texte_compresse.put((uint8_t)8);
