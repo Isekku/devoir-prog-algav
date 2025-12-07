@@ -26,7 +26,7 @@ int compress_char(Arbre *arbre, const char character, uint8_t &octet, int &count
 
     // On construit le code binaire depuis la feuille vers la racine
     std::vector<int> bits;
-    if(courant->parent == nullptr && courant->valeur == "special") bits.push_back(0);
+    //if(courant->parent == nullptr && courant->valeur == "special") bits.push_back(0);
     while(courant->parent != nullptr){
         if(courant->parent->enfant_droit == courant){
             //std::cout << "j'ai push le bit 1" << std::endl;
@@ -137,6 +137,10 @@ int decompresse_huffman(char **argv){
         int direction = (octets[count_bucket] >> (7 - count)) & 1;
         //std::cout << "La actuellement je suis entrain de lire le bit : " << direction << std::endl;
         count++;
+        if(count_bucket == 0 && count == 1){
+            direction = 0;
+            count = 0;
+        }
         if(count >= 8){
             //puts("j'ai hissé le calamar 1");
             count = 0;
@@ -215,7 +219,7 @@ int compresse_huffman(char **argv){
     } else {
         basename = filename;
     }
-    string arbrename = "arbre_" + basename + ".pdf";
+    string arbrename = basename + "_arbre.pdf";
     
     ifstream texte(filename, ios::binary);
     ofstream texte_compresse(outname, ios::binary);
