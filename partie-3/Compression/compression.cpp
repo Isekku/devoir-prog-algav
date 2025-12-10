@@ -226,12 +226,12 @@ int compresse_huffman(char **argv){
     string outname = argv[3];
 
     //Pour le fichier représentant l'arbre en PDF
-    size_t pos = filename.find_last_of(".");
+    size_t pos = outname.find_last_of(".");
     string basename;
     if (pos != string::npos) {
-        basename = filename.substr(0, pos);
+        basename = outname.substr(0, pos);
     } else {
-        basename = filename;
+        basename = outname;
     }
     string arbrename = basename + "_arbre.pdf";
     
@@ -285,7 +285,6 @@ int compresse_huffman(char **argv){
     char buffer[64];
     snprintf(buffer, sizeof(buffer), "%.5f", t);
 
-    //printTree(arbre->racine, 0);
     afficherArbrePDF(*arbre, arbrename);
 
     printCodesArbre(*arbre);
