@@ -122,20 +122,43 @@ void printTree(Noeud* node, int indent) {
     printTree(node->enfant_gauche, indent + 4);
 }
 
+static std::string escapeForDot(const std::string &s) {
+    std::string out;
+    out.reserve(s.size());
+
+    for (char c : s) {
+        switch (c) {
+            case '"':  out += "\\\""; break;   // échappe les guillemets
+            case '\\': out += "\\\\"; break;   // échappe les backslashes
+            case '\n': out += "\\n";  break;   // remplacement des retours à la ligne
+            case '\t': out += "\\t";  break;   // tabulations optionnel
+            default:
+                // éviter les apostrophes problématiques dans les labels Graphviz
+                if (c == '\'')
+                    out += "\\\'";
+                else
+                    out += c;
+        }
+    }
+    return out;
+}
+
 void ecrireDot(Noeud *n, std::ofstream &out) {
     if (!n) return;
 
     if ((n->valeur).empty()) {
-        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#fff0f3\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
+        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=2.0, height=2.0, style=filled, fontsize=20, fillcolor=\"#fff0f3\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
             << n->poids << "\"];\n"; 
     }
     else if (n->valeur == "special") {
-        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#cdeefd\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
-            << n->valeur << "\"];\n";  
+        std::string val = escapeForDot(n->valeur);
+        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=2.0, height=2.0, style=filled, fontsize=20, fillcolor=\"#cdeefd\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
+            << val << "\"];\n";  
     }
     else {
-        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=1.2, height=1.2, style=filled, fontsize=20, fillcolor=\"#ffdbe0\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
-            << "\'" << n->valeur << "\'" << ", " << n->poids << "\"];\n";
+        std::string val = escapeForDot(n->valeur);
+        out << "  \"" << n << "\" [shape=circle, fixedsize=true, width=2.0, height=2.0, style=filled, fontsize=20, fillcolor=\"#ffdbe0\", fontname=\"DejaVu Sans Mono\", color=black, penwidth=2, label=\""
+            << "\'" << val << "\'" << ", " << n->poids << "\"];\n";
     }
     // enfant gauche
     if (n->enfant_gauche) {
