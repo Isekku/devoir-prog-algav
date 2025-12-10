@@ -179,7 +179,9 @@ int decompresse_huffman(char **argv){
             // Maintenant s contient tout le caractère UTF-8. On utilise write parce que sinon ça fait un décodage bizarre dans le texte décompressé.
             texte.write(s.data(), s.size());
             nbOctetsOut += s.size();
+            std::cout << "La je m'occupe du caractère " << s << " de taille " << s.size() << std::endl;
             arbre = modification(arbre, s);
+            printTree(arbre->racine, 0);
             current = arbre->racine;
         }
 
@@ -191,9 +193,12 @@ int decompresse_huffman(char **argv){
                 nbOctetsOut++;
                 s.push_back(decoded_char);
             }
+            std::cout << "La je m'occupe du caractère " << s << " de taille " << s.size() << std::endl;
             arbre = modification(arbre, s);
+            printTree(arbre->racine, 0);
             current = arbre->racine;
         }
+
     }
 
     //Ça c'est pour les statistiques
@@ -203,7 +208,7 @@ int decompresse_huffman(char **argv){
 
     auto fin = std::chrono::high_resolution_clock::now();
 
-    auto time = std::chrono::duration_cast<std::chrono::microseconds>(fin - debut).count();
+    auto time = std::chrono::duration_cast<std::chrono::milliseconds>(fin - debut).count();
 
     std::string decompression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetsIn) + "; " + std::to_string(nbOctetsOut) + "; " + buffer + "; " + std::to_string(time) + "ms"; 
 
@@ -257,9 +262,13 @@ int compresse_huffman(char **argv){
     while(texte.get(reinterpret_cast<char&>(c))){
         nbOctetsIn++;
 
+        //if(c == '\r') continue;
+
         std::string s;
         s.push_back(c);
         size_t nBytes = utf8Size(c);
+
+        int stocke = nBytes;
 
         for(size_t i = 1; i < nBytes; i++){
             if(!texte.get(reinterpret_cast<char&>(c)))break; // fin fichier
@@ -269,6 +278,9 @@ int compresse_huffman(char **argv){
 
         nbOctetsOut += compress_char(arbre, s, octet, count, texte_compresse);
         arbre = modification(arbre, s);
+
+        std::cout << "Le caractère traité : " << s  << " de taille " << stocke << std::endl;
+        printTree(arbre->racine, 0);
     }
 
     //Ça c'est pour nous indiquer la taille du 'vrai' dernier octet (ici la taille va représenter le dernier octet de notre fichier compressé)
@@ -292,7 +304,7 @@ int compresse_huffman(char **argv){
 
     auto fin = std::chrono::high_resolution_clock::now();
 
-    auto time = std::chrono::duration_cast<std::chrono::microseconds>(fin - debut).count();
+    auto time = std::chrono::duration_cast<std::chrono::milliseconds>(fin - debut).count();
 
     std::string compression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetsIn) + "; " + std::to_string(nbOctetsOut) + "; " + buffer + "; " + std::to_string(time) + "ms"; 
 
