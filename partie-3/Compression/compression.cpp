@@ -203,9 +203,9 @@ int decompresse_huffman(char **argv){
 
     auto fin = std::chrono::high_resolution_clock::now();
 
-    auto time = std::chrono::duration_cast<std::chrono::microseconds>(fin - debut).count();
+    auto time = std::chrono::duration_cast<std::chrono::milliseconds>(fin - debut).count();
 
-    std::string decompression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetsIn) + "; " + std::to_string(nbOctetsOut) + "; " + buffer + "; " + std::to_string(time) + "ms"; 
+    std::string decompression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetsIn) + "; " + std::to_string(nbOctetsOut) + "; " + buffer + "; " + std::to_string(time) + "milliseconds"; 
 
     std::ofstream fic("decompression.txt", std::ios::app);
     if (!fic) {
@@ -292,9 +292,9 @@ int compresse_huffman(char **argv){
 
     auto fin = std::chrono::high_resolution_clock::now();
 
-    auto time = std::chrono::duration_cast<std::chrono::microseconds>(fin - debut).count();
+    auto time = std::chrono::duration_cast<std::chrono::milliseconds>(fin - debut).count();
 
-    std::string compression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetsIn) + "; " + std::to_string(nbOctetsOut) + "; " + buffer + "; " + std::to_string(time) + "ms"; 
+    std::string compression_texte = filename + "; " + outname + "; " + std::to_string(nbOctetsIn) + "; " + std::to_string(nbOctetsOut) + "; " + buffer + "; " + std::to_string(time) + "milliseconds"; 
 
     std::ofstream fic("compression.txt", std::ios::app);
     if (!fic) {

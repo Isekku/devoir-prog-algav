@@ -6,12 +6,6 @@
 #include <fstream>
 #include <ios>
 
-bool verifier_extension(const char *filename, const char *ext) {
-    const char *point = strrchr(filename, '.'); 
-    if (!point) return false;                    
-    return strcmp(point, ext) == 0;             
-}
-
 char valueToHex(int value) {
     if (value < 0 || value > 15) return '?';
     if (value < 10) return '0' + value;
@@ -51,8 +45,6 @@ void ecriture (std::string ficText, std::string ficBin) {
     int v2 = 0;
 
     while (ft.get(bit)) {
-        if (bit != '0' && bit != '1') continue;
-
         int b = bit - '0';
 
         if (compteur < 4) {
@@ -82,7 +74,6 @@ void ecriture (std::string ficText, std::string ficBin) {
         unsigned char octet = (v1 << 4) | v2;
         fb.put(octet);
     }
-
     ft.close();
     fb.close();
 }
@@ -105,12 +96,6 @@ int main (int argc, char *argv[]) {
     /* Cas où on veut lire un fichier binaire */
     if (strcmp(mode, "-l") == 0) {
         char *filename = argv[2];
-        /*
-        if (!verifier_extension(filename, ".bin")) {
-            printf("Il faut un fichier binaire \".bin\" pour le mode lecture\n");
-            return 1;
-        }
-        */
         lecture(filename);
     }
 
@@ -118,10 +103,6 @@ int main (int argc, char *argv[]) {
     if (strcmp(mode, "-e") == 0) {
         char *filenameText = argv[2];
         char *filenameBin = argv[3];
-        if (!verifier_extension(filenameText, ".txt") || !verifier_extension(filenameBin, ".bin")) {
-            printf("Il faut un fichier textuel \".txt\" et un fichier binaire \".bin\" pour en mode écriture\n");
-            return 1;
-        }
         ecriture(filenameText, filenameBin);
     }
 

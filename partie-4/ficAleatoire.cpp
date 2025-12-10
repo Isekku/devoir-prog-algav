@@ -1,79 +1,90 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
-#include <string.h>
-#include <unordered_map>
-#include <random>
+#include <time.h>
 
-bool verifier_extension(const char *filename, const char *ext) {
-    const char *point = strrchr(filename, '.'); 
-    if (!point) return false;                    
-    return strcmp(point, ext) == 0;             
+// Convertit un codepoint en UTF-8
+int encode_utf8(unsigned int cp, unsigned char out[4]) {
+    if (cp <= 0x7F) {
+        out[0] = cp;
+        return 1;
+    } else if (cp <= 0x7FF) {
+        out[0] = 0xC0 | (cp >> 6);
+        out[1] = 0x80 | (cp & 0x3F);
+        return 2;
+    } else if (cp <= 0xFFFF) {
+        out[0] = 0xE0 | (cp >> 12);
+        out[1] = 0x80 | ((cp >> 6) & 0x3F);
+        out[2] = 0x80 | (cp & 0x3F);
+        return 3;
+    } else {
+        out[0] = 0xF0 | (cp >> 18);
+        out[1] = 0x80 | ((cp >> 12) & 0x3F);
+        out[2] = 0x80 | ((cp >> 6) & 0x3F);
+        out[3] = 0x80 | (cp & 0x3F);
+        return 4;
+    }
 }
 
-int alea(int nb) {
-    static std::random_device rd;
-    static std::mt19937 gen(rd());
-    std::uniform_int_distribution<int> dist(0, nb - 1);
-    return dist(gen);
+// Mode 1 : ASCII imprimable
+char random_ascii() {
+    return (char)(32 + rand() % (126 - 32 + 1));
 }
 
-void genererFichierAleatoire(const char *filename, int nb) {
-    FILE *ft = fopen(filename, "wb");
-    if (!ft) {
-        perror("Erreur lors de l'ouverture du fichier textuel");
-        return;
+// Mode 2 : UTF-8 aléatoire 
+int random_utf8_random(unsigned char out[4]) {
+    unsigned int cp;
+    while (1) {
+        cp = rand() % 0x10FFFF;
+        if (cp < 0xD800 || cp > 0xDFFF) break;
     }
-
-    std::unordered_map<unsigned char, int> caracteres;
-    int val = 1;
-    for (int i = 0; i < nb; i += val) {
-        int rd = alea(5);
-        int rand = alea(222) + 33;
-        unsigned char c = static_cast<unsigned char>(rand);
-        if (rd == 0) {
-            int r = alea(5) + 2;
-            caracteres[c] = r;
-            val = r;
-        }
-        else {
-            caracteres[c] = 1;
-            val = 1;
-        }
-    }
-
-    for (int i = 0; i < nb; ++i) {
-        unsigned char c;
-        int total_occ = 0;
-        for (auto &[ch, occ] : caracteres) total_occ += occ;
-        int random = alea(total_occ);
-        int cpt = 0;
-        for (auto &[ch, occ] : caracteres) {
-            cpt += occ;
-            if (random < cpt) {
-                c = ch;
-                break;
-            }
-        }
-        fputc(c, ft);
-        caracteres[c]--;
-        if (caracteres[c] == 0) caracteres.erase(c);
-    }
-
-    fclose(ft);
+    return encode_utf8(cp, out);
 }
 
-int main (int argc, char * argv[]) {
-    if (argc != 3) {
-        printf("Usage : %s <nombre_caractères> <fic.txt>\n", argv[0]);
+int main(int argc, char *argv[]) {
+    if (argc != 4) {
+        fprintf(stderr, "Usage : %s <N> <mode> <fichier>\n", argv[0]);
+        fprintf(stderr, "Modes :\n");
+        fprintf(stderr, "  1 : ASCII uniforme\n");
+        fprintf(stderr, "  2 : UTF-8 aléatoire\n");
         return 1;
     }
 
-    int N = atoi(argv[1]);
-    char *filename = argv[2];
-    if (!verifier_extension(filename, ".txt")) {
-        printf("Il faut un fichier textuel \".txt\"\n");
+    long N = atol(argv[1]);
+    int mode = atoi(argv[2]);
+    const char *filename = argv[3];
+
+    if (N <= 0 || mode < 1 || mode > 2) {
+        fprintf(stderr, "Arguments invalides : N doit être > 0, mode doit être soit 1 soit 2\n");
         return 1;
     }
-    genererFichierAleatoire(filename, N);
+
+    FILE *f = fopen(filename, "wb");
+    if (!f) {
+        perror("Erreur ouverture");
+        return 1;
+    }
+
+    srand(time(NULL));
+
+    for (long i = 0; i < N; i++) {
+        char c;
+        // Un retour à la ligne tous les 100 caractères
+        if (i % 100 == 0) {
+            char c = '\n';
+            fputc(c, f);
+        }
+        else if (mode == 1) {
+            char c = random_ascii();
+            fputc(c, f);
+        } else {
+            unsigned char buf[4];
+            int len = random_utf8_random(buf);
+            fwrite(buf, 1, len, f);
+        }
+    }
+
+    fclose(f);
+
+    printf("Fichier généré : %s (%ld caractères, mode %d)\n", filename, N, mode);
+    return 0;
 }
