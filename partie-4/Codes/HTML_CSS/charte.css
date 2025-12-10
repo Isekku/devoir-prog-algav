@@ -1,0 +1,138 @@
+:root {
+    --bg-light: #f4f2f7;
+    --bg-card: #ffffff;
+    --bg-gradient: linear-gradient(135deg, #8e2de2, #4a00e0);
+    --text-dark: #1f1f29;
+    --text-muted: #6b7280;
+    --primary: #7c3aed;
+    --primary-light: #c084fc;
+    --primary-hover: #6d28d9;
+    --success: #10b981;
+    --danger: #ef4444;
+    --shadow: 0 12px 30px rgba(112, 0, 255, 0.1);
+  }
+
+body{
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(251, 251, 251);
+    padding-top: 60px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.togglePassword{
+    cursor: pointer;
+}
+
+#errorPanel, #successPanel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+#errorMessage{
+    border: 2px solid #EF9A9A;
+    background-color: #FFCDD2;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+#successMessage{
+    border: 2px solid #A5D6A7;
+    background-color: #C8E6C9; 
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.panelMessage{
+    flex: 1;
+    border: 2px solid #EF9A9A;
+    background-color: #FFCDD2;
+    text-align: center;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+#signinORforgotpassword{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+textarea {
+    height: 150px !important;
+    resize: none;
+}
+
+footer {
+  padding: 4rem 0 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.input {
+    margin-bottom: 10px;
+}
+
+#logo_navbar{
+    width: 45px !important;
+    height: 45px;
+    margin-right: 10px;
+  }
+  
+  nav {
+    background-color: rgba(124, 58, 237, 0.8);
+  }
+  
+  .nav-link:hover{
+    text-decoration: underline;
+  }
+  
+  #disconnectButton:hover{
+    background-color: var(--danger);
+    border-color: var(--danger);
+  }
+  
+  #disconnectLink{
+    text-decoration: none;
+    color: white;
+  }
+
+  .btn-primary{
+    background-color: var(--primary);
+    border-color: var(--primary-hover);
+  }
+
+  .btn-primary:hover{
+    background-color: var(--primary-hover);
+    border-color: var(--primary);
+  }
+
+  .site-header {
+    padding: 1rem 2rem;
+  }
+  
+  .site-header a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--primary);
+  }
+  
+  .site-header a:hover {
+    color: var(--primary-light);
+  }
+  
+  .site-header img {
+    width: 40px;
+    height: 40px;
+    margin-right: 0.75rem;
+  }
+  
+  .site-header span {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }

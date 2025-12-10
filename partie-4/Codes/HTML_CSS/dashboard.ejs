@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="/dashboard/dashboard.css">
+  <link rel="shortcut icon" href="/designs/logo.svg"/>
+  <link rel="stylesheet" href="/calendar.css">
+</head>
+<body class="bg-color">
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="/dashboard">
+        <img src="/designs/logo.svg" alt="" id="logo_navbar">
+        <span>Planify</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+              aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-between" id="navbarContent">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item">
+            <a class="nav-link text-white" href="/newMeeting">Créer/Modifier réunion</a>
+          </li>
+        </ul>
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <button class="btn btn-outline-light ms-lg-2 mt-2 mt-lg-0" id="disconnectButton" title="Se déconnecter">
+              <a href="/logout" id="disconnectLink"> <i class="bi bi-door-closed"></i> Se déconnecter</a>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid justify-content-center align-items-center">
+    <div class="p-5 d-flex justify-content-center">
+      <h1>Bienvenue, <%= prenom %> <%= nom %> !</h1>
+    </div>
+
+    <div id="propositions" class="row align-items-center justify-content-center">
+      <div class="col-sm-12 col-md-10 col-lg-8"> 
+        <div class="h-100 shadow rounded-5"> 
+          <div id="invitationsContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row d-flex justify-content-center p-1 mt-5">
+      <div class="col-md-5 col-lg-5 mb-4 mb-lg-0">
+        <div id="participations-viewer" class="shadow rounded-4 h-100 p-4 d-flex justify-content-center">
+          <div>
+            <h3 id="participation-title" class="p-3"></h3>
+            <div id="participationsContainer" class="lead d-flex align-items-center w-100"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-1 d-none d-lg-block"></div>
+      <div id="calendar" class="col-md-7 col-lg-5">
+        <div id="calendarBackground" class="shadow rounded-4 h-100 d-flex flex-column">
+          <div class="p-3">
+            <h3 id="month-name" class="text-center"></h3>
+          </div>
+          <div class="table">
+            <table class="table table-bordered text-center">
+              <thead><tr id="weekDays"></tr></thead>
+              <tbody id="calendarDays"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row d-flex justify-content-center p-1 mt-5">
+      <div class="col-sm-10">
+        <div id="ics" class="d-flex flex-column justify-content-center align-items-center">
+          <p><i class="bi bi-calendar-plus me-2"></i>Déposez votre fichier .ics ici ou cliquez pour sélectionner</p>
+          <input name="file" type="file" accept=".ics">
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <footer>
+      <div class="text-center copyright">
+        <p class="mb-0"> 2025 Planify. Sékou Cisse - Jules Péris.</p>
+      </div>
+    </div>
+  </footer>
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/dashboard/dashboard.js"></script>
+</body>
+</html>

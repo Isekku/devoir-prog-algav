@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Nouvelle réunion</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="/meeting/meeting.css">
+    <link rel="stylesheet" href="/charte.css">
+    <link rel="shortcut icon" href="/designs/logo.svg"/>
+    <link rel="stylesheet" href="/calendar.css">
+  </head>
+  <body style="height: 100vh !important;">
+
+    <div id="meeting-data" data-meeting="<%= meeting%>" data-already="<%= already %>"></div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+          <!-- Logo + nom -->
+          <a class="navbar-brand d-flex align-items-center" href="/dashboard">
+            <img src="/designs/logo.svg" alt="" id="logo_navbar">
+            <span>Planify</span>
+          </a>
+      
+          <!-- Bouton burger pour mobile -->
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                  aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+      
+          <!-- Contenu du menu -->
+          <div class="collapse navbar-collapse justify-content-between" id="navbarContent">
+            <!-- Lien central -->
+            <ul class="navbar-nav mx-auto">
+              <li class="nav-item">
+                <a class="nav-link text-white" href="/newMeeting">Créer/Modifier réunion</a>
+              </li>
+            </ul>
+      
+            <!-- Bouton déconnexion -->
+            <ul class="navbar-nav">
+              <li class="nav-item">
+                <button class="btn btn-outline-light ms-lg-2 mt-2 mt-lg-0" id="disconnectButton" title="Se déconnecter">
+                  <a href="/logout" id="disconnectLink"> <i class="bi bi-door-closed"></i> Se déconnecter</a>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+    <div id="mainContainer" class="container">
+        <div id="topContainer" class="row shadow rounded-4">
+            <div class="col-12 col-sm-6 col-lg-6">
+                <div id="formContainer">
+                    <h2 id="formTitle">Modifier la réunion</h2>
+                
+                    <form method="post">
+                        <div class="form-floating input">
+                            <input name="nom_event" type="text" class="form-control" id="nom_event" placeholder="nom_event" required>
+                            <label for="nom_event">Nom</label>
+                        </div>
+    
+                        <div class="form-floating input">
+                            <input name="date_reunion" type="date" class="form-control" id="date_reunion" placeholder="date_reunion" required>
+                            <label for="date_reunion">Date</label>
+                        </div>
+    
+                        <div class="form-floating input">
+                            <input name="heure_deb" type="time" class="form-control" id="heure_deb" placeholder="heure_deb" required>
+                            <label for="heure_deb">Heure début</label>
+                        </div>
+    
+                        <div class="form-floating input">
+                            <input name="heure_fin" type="time" class="form-control" id="heure_fin" placeholder="heure_fin" required>
+                            <label for="heure_fin">Heure fin</label>
+                        </div>
+    
+                        <div class="form-floating input">
+                            <textarea name="description" type="textarea" class="form-control" id="description" placeholder="description" required></textarea>
+                            <label for="description">Description</label>  
+                        </div>
+    
+                        <button type="button" class="w-100 btn p-3 btn-primary" id="submitModifyButton">Modifier l'évènement</button>
+    
+                    </form>
+                </div>
+            </div>
+            <div id="invitationContainer" class="col-12 col-sm-6 col-lg-6">
+                <h2 id="invitationTitle">Invitation</h2>
+
+                <div id="invitationControl">
+                    <div id="invitationTextArea">
+                        <input type="text" id="tagInput" placeholder="Tapez et appuyez sur Entrée...">
+                    </div>
+                    <div id="autocompleteList"></div>
+                    <div id="addParticipant">
+                        <button type="button" class="w-100 btn p-3 btn-primary" id="addParticipantButton">Ajouter participant</button>
+                    </div>
+                </div>
+            </div>
+        </div>  
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/meeting/javascript/form.js"></script>
+    <script src="/meeting/javascript/form-submit.js"></script>
+    <script src="/meeting/javascript/modify.js"></script>
+  </body>
+</html>
