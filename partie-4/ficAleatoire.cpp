@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <list>
 
 // Convertit un codepoint en UTF-8
 int encode_utf8(unsigned int cp, unsigned char out[4]) {
@@ -41,20 +42,23 @@ int random_utf8_random(unsigned char out[4]) {
 }
 
 int main(int argc, char *argv[]) {
-    if (argc != 4) {
-        fprintf(stderr, "Usage : %s <N> <mode> <fichier>\n", argv[0]);
+    if (argc != 5) {
+        fprintf(stderr, "Usage : %s <A> <N> <mode> <fichier>\n", argv[0]);
+        fprintf(stderr, "A : nombre de lettres dans l'alphabet de départ\n");
+        fprintf(stderr, "N : nombre de caractères dans le fichier final\n");
         fprintf(stderr, "Modes :\n");
         fprintf(stderr, "  1 : ASCII uniforme\n");
         fprintf(stderr, "  2 : UTF-8 aléatoire\n");
         return 1;
     }
 
-    long N = atol(argv[1]);
-    int mode = atoi(argv[2]);
-    const char *filename = argv[3];
+    int A = atoi(argv[1]);
+    long N = atol(argv[2]);
+    int mode = atoi(argv[3]);
+    const char *filename = argv[4];
 
     if (N <= 0 || mode < 1 || mode > 2) {
-        fprintf(stderr, "Arguments invalides : N doit être > 0, mode doit être soit 1 soit 2\n");
+        fprintf(stderr, "Arguments invalides : A et N doivent être > 0, mode doit être soit 1 soit 2\n");
         return 1;
     }
 
@@ -66,20 +70,46 @@ int main(int argc, char *argv[]) {
 
     srand(time(NULL));
 
-    for (long i = 0; i < N; i++) {
-        char c;
-        // Un retour à la ligne tous les 100 caractères
-        if (i % 100 == 0) {
-            char c = '\n';
-            fputc(c, f);
-        }
-        else if (mode == 1) {
+    if (mode == 1) {
+        std::list<char> list;
+        int cpt = 0;
+        while (cpt != A) {
             char c = random_ascii();
-            fputc(c, f);
-        } else {
+            if (std::find(list.begin(), list.end(), c) == list.end()) {
+                list.push_back(c);
+                cpt++;
+            }
+        }
+        for (int i = 0; i < N; ++i) {
+            if (i % 100 == 0 && i != 0) fputc('\n', f);
+            else {
+                int r = rand() % A;
+                auto it = list.begin();
+                std::advance(it, r);
+                fputc(*it, f);
+            }
+        }
+    }
+    else if (mode == 2) {
+        std::list<std::string> list;
+        int cpt = 0;
+        while (cpt != A) {
             unsigned char buf[4];
             int len = random_utf8_random(buf);
-            fwrite(buf, 1, len, f);
+            std::string s(reinterpret_cast<char*>(buf), len);
+            if (std::find(list.begin(), list.end(), s) == list.end()) {
+                list.push_back(s);
+                cpt++;
+            }
+        }
+        for (int i = 0; i < N; ++i) {
+            if (i % 100 == 0 && i != 0) fputc('\n', f);
+            else {
+                int r = rand() % A;
+                auto it = list.begin();
+                std::advance(it, r);
+                fwrite(it->data(), 1, it->size(), f);
+            }
         }
     }
 
