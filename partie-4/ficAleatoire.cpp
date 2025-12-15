@@ -49,6 +49,7 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Modes :\n");
         fprintf(stderr, "  1 : ASCII uniforme\n");
         fprintf(stderr, "  2 : UTF-8 aléatoire\n");
+        fprintf(stderr, "  3 : ASCII non uniforme\n");
         return 1;
     }
 
@@ -57,7 +58,7 @@ int main(int argc, char *argv[]) {
     int mode = atoi(argv[3]);
     const char *filename = argv[4];
 
-    if (N <= 0 || mode < 1 || mode > 2) {
+    if (N <= 0 || mode < 1 || mode > 3) {
         fprintf(stderr, "Arguments invalides : A et N doivent être > 0, mode doit être soit 1 soit 2\n");
         return 1;
     }
@@ -81,13 +82,13 @@ int main(int argc, char *argv[]) {
             }
         }
         for (int i = 0; i < N; ++i) {
-            if (i % 100 == 0 && i != 0) fputc('\n', f);
-            else {
+            //if (i % 100 == 0 && i != 0) {}//fputc('\n', f);
+            //else {
                 int r = rand() % A;
                 auto it = list.begin();
                 std::advance(it, r);
                 fputc(*it, f);
-            }
+            //}
         }
     }
     else if (mode == 2) {
@@ -112,6 +113,37 @@ int main(int argc, char *argv[]) {
             }
         }
     }
+    else if (mode == 3) {
+        std::list<char> list;
+        int cpt = 0;
+
+        // Construction de l'alphabet
+        while (cpt != A) {
+            char c = random_ascii();
+            if (std::find(list.begin(), list.end(), c) == list.end()) {
+                list.push_back(c);
+                cpt++;
+            }
+        }
+
+        // Premier caractère = dominant
+        char dominant = list.front();
+
+        for (int i = 0; i < N; ++i) {
+            int r = rand() % 100;
+            if (r < 80) {
+                // 80% du temps : caractère dominant
+                fputc(dominant, f);
+            } else {
+                // 20% du temps : autre caractère
+                int idx = 1 + rand() % (A - 1);
+                auto it = list.begin();
+                std::advance(it, idx);
+                fputc(*it, f);
+            }
+        }
+    }
+
 
     fclose(f);
 
