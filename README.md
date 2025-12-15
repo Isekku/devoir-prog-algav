@@ -1,8 +1,15 @@
+## Informations sur le projet
+
+* **Langage utilisé :** C++
+* **Version du langage :** C++20 (ou dernière version disponible)
+* **Compilateur :** g++
+* **Version du compilateur :** g++ 12+ (ou `g++ --version` pour vérifier)
+
 ## Lancement des tests
 
 ### Prérequis
 
-* Un compilateur C compatible avec le `Makefile`
+* Un compilateur C++ compatible avec le `Makefile`
 * `make`
 * (Optionnel mais fortement recommandé) **Graphviz** pour générer les graphes en PDF
   → nécessite l’outil `dot`
